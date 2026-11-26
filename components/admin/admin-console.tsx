@@ -207,13 +207,33 @@ export function AdminConsole() {
               </span>
             </div>
 
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 whitespace-nowrap"
-            >
-              <span>Open Customer Calculator</span>
-              <ExternalLink className="h-3.5 w-3.5" />
-            </Link>
+            <div className="flex flex-wrap items-center gap-4">
+              <div className="hidden items-center gap-3 text-xs text-slate-500 sm:flex">
+                <span>
+                  Ph:{' '}
+                  <a
+                    href={`tel:${(data?.settings.displayPhone ?? '+91 90511 12020').replace(/\s+/g, '')}`}
+                    className="font-medium text-slate-700 hover:underline"
+                  >
+                    {data?.settings.displayPhone ?? '+91 90511 12020'}
+                  </a>
+                </span>
+                <span aria-hidden="true">·</span>
+                <a
+                  href={`mailto:${data?.settings.supportEmail ?? 'info@medinventdevices.com'}`}
+                  className="font-medium text-[#1D4ED8] hover:underline"
+                >
+                  {data?.settings.supportEmail ?? 'info@medinventdevices.com'}
+                </a>
+              </div>
+              <Link
+                href="/"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 whitespace-nowrap"
+              >
+                <span>Open Customer Calculator</span>
+                <ExternalLink className="h-3.5 w-3.5" />
+              </Link>
+            </div>
           </header>
 
           <main className="mx-auto max-w-6xl p-4 sm:p-6">

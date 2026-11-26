@@ -60,7 +60,8 @@ $csrf = csrf_token();
   <div class="header-inner">
     <a class="brand" href="<?= e($settings['website_url']) ?>"><?= e($settings['company_name']) ?></a>
     <div style="font-size:13px;color:var(--muted);">
-      WhatsApp: <strong><?= e($settings['display_phone']) ?></strong> · <?= e($settings['support_email']) ?> ·
+      Ph: <strong><?= e($settings['display_phone']) ?></strong> ·
+      email: <a href="mailto:<?= e($settings['support_email']) ?>" style="color:var(--blue);font-weight:600;text-decoration:none;"><?= e($settings['support_email']) ?></a> ·
       <a href="admin/" style="color:var(--blue);font-weight:600;text-decoration:none;">Admin</a>
     </div>
   </div>
@@ -87,7 +88,7 @@ $csrf = csrf_token();
   <div class="grid">
     <div>
       <div class="card">
-        <h1 style="margin:0 0 6px;font-size:22px;">Ophthalmic Devices &amp; Forceps</h1>
+        <h1 style="margin:0 0 6px;font-size:22px;">'Pupil Expander' (B-HEX, B-HEX 2.0, B-OCTA) &amp; 'B-HEX Forceps' Order Calculator</h1>
         <p style="margin:0 0 16px;font-size:13px;color:var(--muted);">Select any quantity from 1 to 20 pcs (intermediate quantities apply the lower pack tier rate). Above 20 pcs: contact for quotation.</p>
         <div id="product-list"></div>
       </div>
@@ -147,6 +148,7 @@ const COMBOS = <?= json_encode($catalog['combos'], JSON_HEX_TAG | JSON_HEX_APOS)
 const CSRF_TOKEN = <?= json_encode($csrf) ?>;
 const prodQty = {};
 const comboQty = {};
+const prodById = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
 
 function formatINR(v){ const r = Math.round(v*100)/100; return '₹' + r.toLocaleString('en-IN', { maximumFractionDigits: r % 1 === 0 ? 0 : 2 }); }
 function resolveTier(tiers, qty){ let t = tiers[0]; for(const x of tiers){ if(qty >= x.min_qty) t = x; else break; } return t; }
@@ -158,7 +160,7 @@ function renderLists(){
     const packs = p.tiers.map(t => `<button type="button" class="btn-pack" onclick="setProdQty('${p.id}', ${t.min_qty})">${t.min_qty} pc · ${formatINR(t.incl_gst_rate)}/pc</button>`).join(' ');
     return `<div style="border:1px solid #E2E8F0;border-radius:10px;padding:12px;margin-bottom:10px;">
       <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;">
-        <div><strong>${p.name}</strong><div style="font-size:12px;color:#475569;">MRP ${formatINR(p.mrp)} · ${p.expiry_note}</div></div>
+        <div><strong>${p.name}</strong><div style="font-size:12px;color:#475569;">${p.sku} · MRP ${formatINR(p.mrp)} · ${p.expiry_note} · ${p.gst_rate_pct}% GST incl.</div></div>
         <div style="display:flex;align-items:center;gap:6px;">
           <button type="button" class="btn-pack" onclick="setProdQty('${p.id}', Math.max(0, ${q}-1))">-</button>
           <input class="qty-input" type="number" min="0" max="99" value="${q}" onchange="setProdQty('${p.id}', parseInt(this.value||0,10))" />
@@ -173,8 +175,16 @@ function renderLists(){
   const cEl = document.getElementById('combo-list');
   cEl.innerHTML = COMBOS.map(c => {
     const q = comboQty[c.id] || 0;
+    const exp = prodById[c.expander_product_id];
+    const frc = prodById[c.forceps_product_id];
+    let saveTxt = '';
+    if (exp && frc && exp.tiers.length && frc.tiers.length) {
+      const indiv = resolveTier(exp.tiers, c.expander_qty).incl_gst_rate * c.expander_qty + resolveTier(frc.tiers, c.forceps_qty).incl_gst_rate * c.forceps_qty;
+      const sav = Math.round((indiv - c.combo_price_incl_gst) * 100) / 100;
+      if (sav > 0.5) saveTxt = ` · <strong style="color:#15803D;">Save ${formatINR(sav)}</strong>`;
+    }
     return `<div style="border:1px solid #E2E8F0;border-radius:10px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:12px;">
-      <div><strong>${c.name}</strong><div style="font-size:12px;color:#475569;">Promo Rate: <strong class="num">${formatINR(c.combo_price_incl_gst)}</strong> (Incl. GST &amp; Free Shipping)</div></div>
+      <div><strong>${c.name}</strong><div style="font-size:12px;color:#475569;">Promo Rate: <strong class="num">${formatINR(c.combo_price_incl_gst)}</strong>${saveTxt}</div></div>
       <div style="display:flex;align-items:center;gap:6px;">
         <button type="button" class="btn-pack" onclick="setComboQty('${c.id}', Math.max(0, ${q}-1))">-</button>
         <input class="qty-input" type="number" min="0" max="20" value="${q}" onchange="setComboQty('${c.id}', parseInt(this.value||0,10))" />

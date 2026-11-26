@@ -13,7 +13,7 @@ export const SEED_SETTINGS: SiteSettings = {
   distributorDisclaimer:
     'Distributors CANNOT supply COMBO offers. These are discounted promo packs directly from Med Invent Devices.',
   patentFooterNote:
-    'B-HEX® & Med Invent Devices® logos are imprinted on Forceps · B-HEX® Pupil Expander is globally Patented & Registered Trademark of Med Invent Devices',
+    'B-HEX® & B-OCTA® Pupil Expanders are globally patented. B-HEX® & Med Invent Devices® logos are imprinted on Forceps\nB-HEX®, B-OCTA® & Med Invent Devices® are Registered Trademarks of Med Invent Devices',
   terms: [
     'Input correct GST number if it is to be mentioned on the invoice.',
     "For invoices requiring buyer's (person, hospital, clinic LLP or company) GST number, payment should be made by the buyer / owner / director / proprietor only.",
@@ -28,7 +28,7 @@ export const SEED_SETTINGS: SiteSettings = {
 export const SEED_PRODUCTS: Product[] = [
   {
     id: 'b-hex',
-    sku: 'MID-BHEX-01',
+    sku: 'MID BHEX 1.0',
     name: 'B-HEX® Pupil Expander',
     shortName: 'B-HEX®',
     category: 'expander',
@@ -36,9 +36,9 @@ export const SEED_PRODUCTS: Product[] = [
     expiryNote: 'Exp 3 Yrs',
     gstRatePct: 5,
     description:
-      'Globally patented flexible hexagonal pupil expander for small pupil cataract & vitreoretinal surgery. Sterile single-use blister pack.',
+      'Hexagonal, 6.50 mm wide, 0.075 mm (75 um) thick\nSlim, Soft & Gentle, for Phaco surgery.\nSterile single-use peel pack.',
     accentTheme: 'blue',
-    imageKey: 'expander',
+    imageKey: 'b-hex',
     maxOnlineQty: 20,
     stockQty: 148,
     reorderLevel: 30,
@@ -52,7 +52,7 @@ export const SEED_PRODUCTS: Product[] = [
   },
   {
     id: 'b-hex-2',
-    sku: 'MID-BHEX-20',
+    sku: 'MID B-HEX 2.0',
     name: 'B-HEX® Pupil Expander 2.0',
     shortName: 'B-HEX® 2.0',
     category: 'expander',
@@ -60,9 +60,9 @@ export const SEED_PRODUCTS: Product[] = [
     expiryNote: 'Exp 3 Yrs',
     gstRatePct: 5,
     description:
-      'Second-generation B-HEX® 2.0 with enhanced iris-engagement geometry and effortless 23G injector/forceps handling.',
+      'Hexagonal, 6.75 mm wide, 0.125 mm (125 um) thick\nBig & Strong, for Phaco Surgery.\nSterile single-use peel pack.',
     accentTheme: 'lime',
-    imageKey: 'expander',
+    imageKey: 'b-hex-2',
     maxOnlineQty: 20,
     stockQty: 112,
     reorderLevel: 25,
@@ -76,17 +76,17 @@ export const SEED_PRODUCTS: Product[] = [
   },
   {
     id: 'b-octa',
-    sku: 'MID-BOCTA-80',
-    name: 'B-OCTA 8.00 Pupil Expander',
-    shortName: 'B-OCTA 8.00',
+    sku: 'MID B-OCTA 8.0',
+    name: 'B-OCTA® 8.00 Pupil Expander',
+    shortName: 'B-OCTA® 8.00',
     category: 'expander',
     mrp: 3555,
     expiryNote: 'Exp 3 Yrs',
     gstRatePct: 5,
     description:
-      '8.00 mm octagonal wide-aperture pupil expander engineered for posterior segment visualization and complex cataract cases.',
+      'Octagonal, 8.00 mm wide, 0.125 mm (125 um) thick\nXL Pupil Expansion for MSICS & Phaco Surgery\nSterile single-use peel pack.',
     accentTheme: 'terracotta',
-    imageKey: 'expander',
+    imageKey: 'b-octa',
     maxOnlineQty: 20,
     stockQty: 64,
     reorderLevel: 20,
@@ -100,22 +100,22 @@ export const SEED_PRODUCTS: Product[] = [
   },
   {
     id: 'b-hex-forceps',
-    sku: 'MID-FRC-23G',
+    sku: 'MID BHFC 23G',
     name: 'B-HEX® 23G Forceps',
-    shortName: '23G Forceps',
+    shortName: 'B-HEX 23G Forceps',
     category: 'forceps',
     mrp: 14000,
-    expiryNote: 'Reusable Surgical Steel',
-    gstRatePct: 12,
+    expiryNote: 'Reusable Titanium Microforceps',
+    gstRatePct: 5,
     description:
-      "Genuine 'B-HEX® 23G Forceps' is a necessary accessory for safe insertion and removal. B-HEX® & Med Invent Devices® logos imprinted.",
+      "Genuine 'B-HEX® 23G Forceps' with B-HEX® & Med Invent Devices® logos is a necessary accessory.\nErgonomic design, Titanium, Autoclavable.",
     accentTheme: 'crimson',
     imageKey: 'forceps',
     maxOnlineQty: 20,
     stockQty: 18,
     reorderLevel: 15,
     isActive: true,
-    tiers: [{ minQty: 1, baseRate: 5892.86, inclGstRate: 6600, packLabel: '1 Pc' }],
+    tiers: [{ minQty: 1, baseRate: 6285.72, inclGstRate: 6600, packLabel: '1 Pc' }],
   },
 ];
 
@@ -123,7 +123,7 @@ export const SEED_COMBOS: ComboPack[] = [
   {
     id: 'combo-bhex-2',
     code: 'CMB-BHEX-2',
-    name: 'B-HEX® + 23G Forceps (2 + 1 Pack)',
+    name: 'B-HEX® + B-HEX 23G Forceps (2 + 1 Pack)',
     expanderProductId: 'b-hex',
     expanderQty: 2,
     forcepsProductId: 'b-hex-forceps',
@@ -136,7 +136,7 @@ export const SEED_COMBOS: ComboPack[] = [
   {
     id: 'combo-bhex-5',
     code: 'CMB-BHEX-5',
-    name: 'B-HEX® + 23G Forceps (5 + 1 Pack)',
+    name: 'B-HEX® + B-HEX 23G Forceps (5 + 1 Pack)',
     expanderProductId: 'b-hex',
     expanderQty: 5,
     forcepsProductId: 'b-hex-forceps',
@@ -149,7 +149,7 @@ export const SEED_COMBOS: ComboPack[] = [
   {
     id: 'combo-bhex-10',
     code: 'CMB-BHEX-10',
-    name: 'B-HEX® + 23G Forceps (10 + 1 Pack)',
+    name: 'B-HEX® + B-HEX 23G Forceps (10 + 1 Pack)',
     expanderProductId: 'b-hex',
     expanderQty: 10,
     forcepsProductId: 'b-hex-forceps',
@@ -162,7 +162,7 @@ export const SEED_COMBOS: ComboPack[] = [
   {
     id: 'combo-bhex2-2',
     code: 'CMB-BHEX2-2',
-    name: 'B-HEX® 2.0 + 23G Forceps (2 + 1 Pack)',
+    name: 'B-HEX® 2.0 + B-HEX 23G Forceps (2 + 1 Pack)',
     expanderProductId: 'b-hex-2',
     expanderQty: 2,
     forcepsProductId: 'b-hex-forceps',
@@ -175,7 +175,7 @@ export const SEED_COMBOS: ComboPack[] = [
   {
     id: 'combo-bhex2-5',
     code: 'CMB-BHEX2-5',
-    name: 'B-HEX® 2.0 + 23G Forceps (5 + 1 Pack)',
+    name: 'B-HEX® 2.0 + B-HEX 23G Forceps (5 + 1 Pack)',
     expanderProductId: 'b-hex-2',
     expanderQty: 5,
     forcepsProductId: 'b-hex-forceps',
@@ -188,7 +188,7 @@ export const SEED_COMBOS: ComboPack[] = [
   {
     id: 'combo-bhex2-10',
     code: 'CMB-BHEX2-10',
-    name: 'B-HEX® 2.0 + 23G Forceps (10 + 1 Pack)',
+    name: 'B-HEX® 2.0 + B-HEX 23G Forceps (10 + 1 Pack)',
     expanderProductId: 'b-hex-2',
     expanderQty: 10,
     forcepsProductId: 'b-hex-forceps',
@@ -201,7 +201,7 @@ export const SEED_COMBOS: ComboPack[] = [
   {
     id: 'combo-bocta-2',
     code: 'CMB-BOCTA-2',
-    name: 'B-OCTA 8.00 + 23G Forceps (2 + 1 Pack)',
+    name: 'B-OCTA® 8.00 + B-HEX 23G Forceps (2 + 1 Pack)',
     expanderProductId: 'b-octa',
     expanderQty: 2,
     forcepsProductId: 'b-hex-forceps',
@@ -214,7 +214,7 @@ export const SEED_COMBOS: ComboPack[] = [
   {
     id: 'combo-bocta-5',
     code: 'CMB-BOCTA-5',
-    name: 'B-OCTA 8.00 + 23G Forceps (5 + 1 Pack)',
+    name: 'B-OCTA® 8.00 + B-HEX 23G Forceps (5 + 1 Pack)',
     expanderProductId: 'b-octa',
     expanderQty: 5,
     forcepsProductId: 'b-hex-forceps',
@@ -227,7 +227,7 @@ export const SEED_COMBOS: ComboPack[] = [
   {
     id: 'combo-bocta-10',
     code: 'CMB-BOCTA-10',
-    name: 'B-OCTA 8.00 + 23G Forceps (10 + 1 Pack)',
+    name: 'B-OCTA® 8.00 + B-HEX 23G Forceps (10 + 1 Pack)',
     expanderProductId: 'b-octa',
     expanderQty: 10,
     forcepsProductId: 'b-hex-forceps',
@@ -263,7 +263,7 @@ export const SEED_ORDERS: OrderRecord[] = [
       {
         itemType: 'combo',
         refId: 'combo-bhex2-5',
-        name: 'B-HEX® 2.0 + 23G Forceps (5 + 1 Pack)',
+        name: 'B-HEX® 2.0 + B-HEX 23G Forceps (5 + 1 Pack)',
         quantity: 1,
         unitRateInclGst: 15049,
         lineTotalInclGst: 15049,
@@ -347,7 +347,7 @@ export const SEED_ORDERS: OrderRecord[] = [
       {
         itemType: 'combo',
         refId: 'combo-bocta-2',
-        name: 'B-OCTA 8.00 + 23G Forceps (2 + 1 Pack)',
+        name: 'B-OCTA® 8.00 + B-HEX 23G Forceps (2 + 1 Pack)',
         quantity: 1,
         unitRateInclGst: 9889,
         lineTotalInclGst: 9889,

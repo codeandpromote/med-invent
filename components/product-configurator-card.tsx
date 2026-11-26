@@ -40,13 +40,6 @@ export function ProductConfiguratorCard({
     `Hello Med Invent Devices, I would like a bulk quotation for ${quantity} pcs of ${product.name} (${product.sku}).`
   );
 
-  const stockNote =
-    product.stockQty <= 0
-      ? 'Made to order · Confirm availability on WhatsApp'
-      : product.stockQty <= product.reorderLevel
-        ? `Limited stock (${product.stockQty} pcs ready)`
-        : `In stock (${product.stockQty} pcs ready)`;
-
   return (
     <article
       className="rounded-xl border border-slate-200 bg-white transition-shadow hover:shadow-sm"
@@ -69,11 +62,8 @@ export function ProductConfiguratorCard({
               <h3 className="font-display text-base font-semibold text-slate-900 sm:text-lg">
                 {product.name}
               </h3>
-              <p className="mt-1 text-xs leading-relaxed text-slate-600 sm:text-sm">
+              <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-slate-600 sm:text-sm">
                 {product.description}
-              </p>
-              <p className="mt-1.5 text-xs font-medium text-slate-500">
-                {stockNote}
               </p>
             </div>
           </div>

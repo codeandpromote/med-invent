@@ -97,6 +97,26 @@ export function calculateProductLine(product: Product, rawQty: number): Calculat
 }
 
 /**
+ * Computes exact customer savings of a Combo Pack compared to buying the same
+ * expander quantity (at its applicable pack tier) + forceps quantity individually.
+ * Returns 0 when combo price equals or exceeds standalone pack total (e.g. 10+1 packs).
+ */
+export function calculateComboSavingsVsIndividual(
+  combo: ComboPack,
+  expanderProduct: Product | undefined,
+  forcepsProduct: Product | undefined
+): number {
+  if (!expanderProduct || !forcepsProduct) return 0;
+  const expTier = resolveApplicableTier(expanderProduct.tiers, combo.expanderQty);
+  const frcTier = resolveApplicableTier(forcepsProduct.tiers, combo.forcepsQty);
+  const individualTotal = roundCurrency(
+    expTier.inclGstRate * combo.expanderQty + frcTier.inclGstRate * combo.forcepsQty
+  );
+  const savings = roundCurrency(individualTotal - combo.comboPriceInclGst);
+  return savings > 0.5 ? savings : 0;
+}
+
+/**
  * Evaluates whether switching standalone expanders + forceps into a published Combo Pack
  * results in a strictly cheaper total (savings > 0).
  */

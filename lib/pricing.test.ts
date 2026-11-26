@@ -1,27 +1,29 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  calculateComboSavingsVsIndividual,
   calculateOrderBreakdown,
   calculateProductLine,
   findBestComboSuggestion,
   buildWhatsAppMessage,
 } from './pricing';
 import { validateCustomerForm, sanitizeCustomerInput } from './validation';
+import { SEED_COMBOS, SEED_PRODUCTS } from './seed-data';
 import type { ComboPack, CustomerFormInput, Product, SiteSettings } from './types';
 
 const SAMPLE_PRODUCTS: Product[] = [
   {
     id: 'b-hex',
-    sku: 'MID-BHEX-01',
+    sku: 'MID BHEX 1.0',
     name: 'B-HEX® Pupil Expander',
     shortName: 'B-HEX®',
     category: 'expander',
     mrp: 2995,
     expiryNote: 'Exp 3 Yrs',
     gstRatePct: 5,
-    description: 'Globally patented hexagonal pupil expander.',
+    description: 'Hexagonal, 6.50 mm wide, 0.075 mm (75 um) thick',
     accentTheme: 'blue',
-    imageKey: 'expander',
+    imageKey: 'b-hex',
     maxOnlineQty: 20,
     stockQty: 120,
     reorderLevel: 25,
@@ -35,16 +37,16 @@ const SAMPLE_PRODUCTS: Product[] = [
   },
   {
     id: 'b-hex-2',
-    sku: 'MID-BHEX-02',
+    sku: 'MID B-HEX 2.0',
     name: 'B-HEX® Pupil Expander 2.0',
     shortName: 'B-HEX® 2.0',
     category: 'expander',
     mrp: 3555,
     expiryNote: 'Exp 3 Yrs',
     gstRatePct: 5,
-    description: 'Next-gen B-HEX 2.0 pupil expander.',
+    description: 'Hexagonal, 6.75 mm wide, 0.125 mm (125 um) thick',
     accentTheme: 'lime',
-    imageKey: 'expander',
+    imageKey: 'b-hex-2',
     maxOnlineQty: 20,
     stockQty: 95,
     reorderLevel: 20,
@@ -58,13 +60,13 @@ const SAMPLE_PRODUCTS: Product[] = [
   },
   {
     id: 'b-hex-forceps',
-    sku: 'MID-FORCEPS-23G',
+    sku: 'MID BHFC 23G',
     name: 'B-HEX® 23G Forceps',
-    shortName: '23G Forceps',
+    shortName: 'B-HEX 23G Forceps',
     category: 'forceps',
     mrp: 14000,
-    expiryNote: 'Reusable',
-    gstRatePct: 12,
+    expiryNote: 'Reusable Titanium Microforceps',
+    gstRatePct: 5,
     description: 'Genuine B-HEX 23G Forceps.',
     accentTheme: 'crimson',
     imageKey: 'forceps',
@@ -72,7 +74,7 @@ const SAMPLE_PRODUCTS: Product[] = [
     stockQty: 40,
     reorderLevel: 10,
     isActive: true,
-    tiers: [{ minQty: 1, baseRate: 5892.86, inclGstRate: 6600 }],
+    tiers: [{ minQty: 1, baseRate: 6285.72, inclGstRate: 6600 }],
   },
 ];
 
@@ -267,4 +269,39 @@ test('builds itemized WhatsApp message with order ref and total', () => {
   assert.match(msg, /11,025/);
   assert.match(msg, /9,449/);
   assert.match(msg, /20,474/);
+});
+
+test('calculates Forceps GST at 5% (base Rs 6285.72 + GST Rs 314.28 = Rs 6600)', () => {
+  const forceps = SEED_PRODUCTS.find((p) => p.id === 'b-hex-forceps');
+  assert.ok(forceps);
+  assert.equal(forceps.gstRatePct, 5);
+  const line = calculateProductLine(forceps, 1);
+  assert.ok(line);
+  assert.equal(line.baseUnitRate, 6285.72);
+  assert.equal(line.lineBaseTotal, 6285.72);
+  assert.equal(line.lineGstAmount, 314.28);
+  assert.equal(line.lineTotalInclGst, 6600);
+});
+
+test('computes exact combo savings vs buying individually and 0 for 10+1 combos', () => {
+  const byId = new Map(SEED_PRODUCTS.map((p) => [p.id, p]));
+  const expected: Record<string, number> = {
+    'combo-bhex-2': 931,
+    'combo-bhex-5': 376,
+    'combo-bhex-10': 0,
+    'combo-bhex2-2': 911,
+    'combo-bhex2-5': 476,
+    'combo-bhex2-10': 0,
+    'combo-bocta-2': 911,
+    'combo-bocta-5': 476,
+    'combo-bocta-10': 0,
+  };
+  for (const combo of SEED_COMBOS) {
+    const saving = calculateComboSavingsVsIndividual(
+      combo,
+      byId.get(combo.expanderProductId),
+      byId.get(combo.forcepsProductId)
+    );
+    assert.equal(saving, expected[combo.id], `Mismatch for ${combo.id}`);
+  }
 });

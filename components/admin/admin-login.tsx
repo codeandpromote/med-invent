@@ -138,6 +138,22 @@ export function AdminLogin({ onSuccess }: AdminLoginProps) {
               <span>Fill Demo</span>
             </button>
           </div>
+          <div className="mt-3 border-t border-slate-100 pt-3 text-[11px] text-slate-500">
+            Ph:{' '}
+            <a
+              href="tel:+919051112020"
+              className="font-medium text-slate-700 hover:underline"
+            >
+              +91 90511 12020
+            </a>{' '}
+            · email:{' '}
+            <a
+              href="mailto:info@medinventdevices.com"
+              className="font-medium text-[#1D4ED8] hover:underline"
+            >
+              info@medinventdevices.com
+            </a>
+          </div>
         </div>
       </div>
     </div>

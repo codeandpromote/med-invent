@@ -141,11 +141,11 @@ CREATE TABLE IF NOT EXISTS `medinvent_admin_users` (
 INSERT INTO `medinvent_products`
 (`id`, `sku`, `name`, `short_name`, `category`, `mrp`, `expiry_note`, `gst_rate_pct`, `description`, `accent_theme`, `max_online_qty`, `stock_qty`, `reorder_level`, `is_active`, `sort_order`)
 VALUES
-('b-hex', 'MID-BHEX-01', 'B-HEX® Pupil Expander', 'B-HEX®', 'expander', 2995.00, 'Exp 3 Yrs', 5.00, 'Globally patented flexible hexagonal pupil expander for small pupil surgery. Sterile single-use.', 'blue', 20, 148, 30, 1, 1),
-('b-hex-2', 'MID-BHEX-20', 'B-HEX® Pupil Expander 2.0', 'B-HEX® 2.0', 'expander', 3555.00, 'Exp 3 Yrs', 5.00, 'Second-generation B-HEX® 2.0 with enhanced iris-engagement geometry.', 'lime', 20, 112, 25, 1, 2),
-('b-octa', 'MID-BOCTA-80', 'B-OCTA 8.00 Pupil Expander', 'B-OCTA 8.00', 'expander', 3555.00, 'Exp 3 Yrs', 5.00, '8.00 mm octagonal wide-aperture pupil expander for enhanced surgical field.', 'terracotta', 20, 64, 20, 1, 3),
-('b-hex-forceps', 'MID-FRC-23G', 'B-HEX® 23G Forceps', '23G Forceps', 'forceps', 14000.00, 'Reusable Surgical Steel', 12.00, 'Genuine B-HEX® 23G Forceps is a necessary accessory with imprinted logos.', 'crimson', 20, 18, 15, 1, 4)
-ON DUPLICATE KEY UPDATE `name` = VALUES(`name`);
+('b-hex', 'MID BHEX 1.0', 'B-HEX® Pupil Expander', 'B-HEX®', 'expander', 2995.00, 'Exp 3 Yrs', 5.00, 'Hexagonal, 6.50 mm wide, 0.075 mm (75 um) thick\nSlim, Soft & Gentle, for Phaco surgery.\nSterile single-use peel pack.', 'blue', 20, 148, 30, 1, 1),
+('b-hex-2', 'MID B-HEX 2.0', 'B-HEX® Pupil Expander 2.0', 'B-HEX® 2.0', 'expander', 3555.00, 'Exp 3 Yrs', 5.00, 'Hexagonal, 6.75 mm wide, 0.125 mm (125 um) thick\nBig & Strong, for Phaco Surgery.\nSterile single-use peel pack.', 'lime', 20, 112, 25, 1, 2),
+('b-octa', 'MID B-OCTA 8.0', 'B-OCTA® 8.00 Pupil Expander', 'B-OCTA® 8.00', 'expander', 3555.00, 'Exp 3 Yrs', 5.00, 'Octagonal, 8.00 mm wide, 0.125 mm (125 um) thick\nXL Pupil Expansion for MSICS & Phaco Surgery\nSterile single-use peel pack.', 'terracotta', 20, 64, 20, 1, 3),
+('b-hex-forceps', 'MID BHFC 23G', 'B-HEX® 23G Forceps', 'B-HEX 23G Forceps', 'forceps', 14000.00, 'Reusable Titanium Microforceps', 5.00, 'Genuine \'B-HEX® 23G Forceps\' with B-HEX® & Med Invent Devices® logos is a necessary accessory.\nErgonomic design, Titanium, Autoclavable.', 'crimson', 20, 18, 15, 1, 4)
+ON DUPLICATE KEY UPDATE `name` = VALUES(`name`), `sku` = VALUES(`sku`), `gst_rate_pct` = VALUES(`gst_rate_pct`), `expiry_note` = VALUES(`expiry_note`), `description` = VALUES(`description`);
 
 -- Seed Tiers
 INSERT INTO `medinvent_product_tiers` (`product_id`, `min_qty`, `base_rate`, `incl_gst_rate`, `pack_label`) VALUES
@@ -161,23 +161,23 @@ INSERT INTO `medinvent_product_tiers` (`product_id`, `min_qty`, `base_rate`, `in
 ('b-octa', 5, 1700.00, 1785.00, '5 Pcs Pack'),
 ('b-octa', 10, 1650.00, 1732.50, '10 Pcs Pack'),
 ('b-octa', 20, 1600.00, 1680.00, '20 Pcs Pack'),
-('b-hex-forceps', 1, 5892.86, 6600.00, '1 Pc')
-ON DUPLICATE KEY UPDATE `incl_gst_rate` = VALUES(`incl_gst_rate`);
+('b-hex-forceps', 1, 6285.72, 6600.00, '1 Pc')
+ON DUPLICATE KEY UPDATE `base_rate` = VALUES(`base_rate`), `incl_gst_rate` = VALUES(`incl_gst_rate`);
 
 -- Seed Combos
 INSERT INTO `medinvent_combos`
 (`id`, `code`, `name`, `expander_product_id`, `expander_qty`, `forceps_product_id`, `forceps_qty`, `combo_price_incl_gst`, `mrp_total`, `accent_theme`, `is_active`)
 VALUES
-('combo-bhex-2', 'CMB-BHEX-2', 'B-HEX® + 23G Forceps (2 + 1 Pack)', 'b-hex', 2, 'b-hex-forceps', 1, 9449.00, 19990.00, 'blue', 1),
-('combo-bhex-5', 'CMB-BHEX-5', 'B-HEX® + 23G Forceps (5 + 1 Pack)', 'b-hex', 5, 'b-hex-forceps', 1, 14099.00, 28975.00, 'blue', 1),
-('combo-bhex-10', 'CMB-BHEX-10', 'B-HEX® + 23G Forceps (10 + 1 Pack)', 'b-hex', 10, 'b-hex-forceps', 1, 21825.00, 43950.00, 'blue', 1),
-('combo-bhex2-2', 'CMB-BHEX2-2', 'B-HEX® 2.0 + 23G Forceps (2 + 1 Pack)', 'b-hex-2', 2, 'b-hex-forceps', 1, 9889.00, 21110.00, 'lime', 1),
-('combo-bhex2-5', 'CMB-BHEX2-5', 'B-HEX® 2.0 + 23G Forceps (5 + 1 Pack)', 'b-hex-2', 5, 'b-hex-forceps', 1, 15049.00, 31775.00, 'lime', 1),
-('combo-bhex2-10', 'CMB-BHEX2-10', 'B-HEX® 2.0 + 23G Forceps (10 + 1 Pack)', 'b-hex-2', 10, 'b-hex-forceps', 1, 23925.00, 49550.00, 'lime', 1),
-('combo-bocta-2', 'CMB-BOCTA-2', 'B-OCTA 8.00 + 23G Forceps (2 + 1 Pack)', 'b-octa', 2, 'b-hex-forceps', 1, 9889.00, 21110.00, 'terracotta', 1),
-('combo-bocta-5', 'CMB-BOCTA-5', 'B-OCTA 8.00 + 23G Forceps (5 + 1 Pack)', 'b-octa', 5, 'b-hex-forceps', 1, 15049.00, 31775.00, 'terracotta', 1),
-('combo-bocta-10', 'CMB-BOCTA-10', 'B-OCTA 8.00 + 23G Forceps (10 + 1 Pack)', 'b-octa', 10, 'b-hex-forceps', 1, 23925.00, 49550.00, 'terracotta', 1)
-ON DUPLICATE KEY UPDATE `combo_price_incl_gst` = VALUES(`combo_price_incl_gst`);
+('combo-bhex-2', 'CMB-BHEX-2', 'B-HEX® + B-HEX 23G Forceps (2 + 1 Pack)', 'b-hex', 2, 'b-hex-forceps', 1, 9449.00, 19990.00, 'blue', 1),
+('combo-bhex-5', 'CMB-BHEX-5', 'B-HEX® + B-HEX 23G Forceps (5 + 1 Pack)', 'b-hex', 5, 'b-hex-forceps', 1, 14099.00, 28975.00, 'blue', 1),
+('combo-bhex-10', 'CMB-BHEX-10', 'B-HEX® + B-HEX 23G Forceps (10 + 1 Pack)', 'b-hex', 10, 'b-hex-forceps', 1, 21825.00, 43950.00, 'blue', 1),
+('combo-bhex2-2', 'CMB-BHEX2-2', 'B-HEX® 2.0 + B-HEX 23G Forceps (2 + 1 Pack)', 'b-hex-2', 2, 'b-hex-forceps', 1, 9889.00, 21110.00, 'lime', 1),
+('combo-bhex2-5', 'CMB-BHEX2-5', 'B-HEX® 2.0 + B-HEX 23G Forceps (5 + 1 Pack)', 'b-hex-2', 5, 'b-hex-forceps', 1, 15049.00, 31775.00, 'lime', 1),
+('combo-bhex2-10', 'CMB-BHEX2-10', 'B-HEX® 2.0 + B-HEX 23G Forceps (10 + 1 Pack)', 'b-hex-2', 10, 'b-hex-forceps', 1, 23925.00, 49550.00, 'lime', 1),
+('combo-bocta-2', 'CMB-BOCTA-2', 'B-OCTA® 8.00 + B-HEX 23G Forceps (2 + 1 Pack)', 'b-octa', 2, 'b-hex-forceps', 1, 9889.00, 21110.00, 'terracotta', 1),
+('combo-bocta-5', 'CMB-BOCTA-5', 'B-OCTA® 8.00 + B-HEX 23G Forceps (5 + 1 Pack)', 'b-octa', 5, 'b-hex-forceps', 1, 15049.00, 31775.00, 'terracotta', 1),
+('combo-bocta-10', 'CMB-BOCTA-10', 'B-OCTA® 8.00 + B-HEX 23G Forceps (10 + 1 Pack)', 'b-octa', 10, 'b-hex-forceps', 1, 23925.00, 49550.00, 'terracotta', 1)
+ON DUPLICATE KEY UPDATE `name` = VALUES(`name`), `combo_price_incl_gst` = VALUES(`combo_price_incl_gst`);
 
 -- Seed Site Settings
 INSERT INTO `medinvent_site_settings` (`setting_key`, `setting_value`) VALUES
@@ -189,6 +189,7 @@ INSERT INTO `medinvent_site_settings` (`setting_key`, `setting_value`) VALUES
 ('promo_banner_text', 'India Direct Customer Rates · Inclusive of GST & Free Shipping across India'),
 ('delivery_coverage_note', 'Applicable only within India. Paid using INR account only. Delivered only to an address in India.'),
 ('distributor_disclaimer', 'Distributors CANNOT supply COMBO offers. These are discounted promo packs directly from Med Invent Devices.'),
+('patent_footer_note', 'B-HEX® & B-OCTA® Pupil Expanders are globally patented. B-HEX® & Med Invent Devices® logos are imprinted on Forceps\nB-HEX®, B-OCTA® & Med Invent Devices® are Registered Trademarks of Med Invent Devices'),
 ('terms_json', '["Input correct GST number if it is to be mentioned on the invoice.","For invoices requiring buyer\'s (person, hospital, clinic LLP or company) GST number, payment should be made by the buyer / owner / director / proprietor only.","Payment details will be sent to the mobile number of person ordering.","Prices are valid for 30 days from order date.","Goods will be dispatched within 3 days after receipt of full payment unless notified otherwise."]'),
 ('portal_passcode_enabled', '0'),
 ('portal_passcode', 'BHEX2026')

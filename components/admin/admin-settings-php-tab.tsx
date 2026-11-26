@@ -183,7 +183,8 @@ export function AdminSettingsPhpTab({
             <label className="block text-xs font-semibold text-slate-700">
               Footer Patent &amp; Trademark Notice
             </label>
-            <input
+            <textarea
+              rows={2}
               value={form.patentFooterNote}
               onChange={(e) =>
                 setForm({ ...form, patentFooterNote: e.target.value })

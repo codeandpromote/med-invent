@@ -96,7 +96,20 @@ export function CustomerPortalGate({
       </form>
 
       <p className="mt-6 border-t border-slate-100 pt-4 text-xs text-slate-500">
-        Need access? Contact {displayPhone} or {supportEmail}.
+        Need access? Contact Ph:{' '}
+        <a
+          href={`tel:${displayPhone.replace(/\s+/g, '')}`}
+          className="font-medium text-slate-700 hover:underline"
+        >
+          {displayPhone}
+        </a>{' '}
+        · email:{' '}
+        <a
+          href={`mailto:${supportEmail}`}
+          className="font-medium text-[#1D4ED8] hover:underline"
+        >
+          {supportEmail}
+        </a>
       </p>
     </div>
   );

@@ -1,7 +1,7 @@
 'use client';
 
 import { Minus, Plus } from 'lucide-react';
-import { formatINR } from '@/lib/pricing';
+import { calculateComboSavingsVsIndividual, formatINR } from '@/lib/pricing';
 import type { ComboPack, Product } from '@/lib/types';
 
 interface ComboPackGridProps {
@@ -61,43 +61,50 @@ export function ComboPackGrid({
               className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white"
             >
               <div
-                className={`border-b px-4 py-3 text-sm font-semibold ${THEME_HEADER[theme]}`}
+                className={`border-b px-4 py-3 text-sm font-semibold leading-snug ${THEME_HEADER[theme]}`}
               >
-                {expProduct?.name ?? 'Combo Offer'} + 23G Forceps
+                {expProduct?.name ?? 'Combo Offer'} + B-HEX 23G Forceps
               </div>
               <div className="divide-y divide-slate-100 p-4">
                 {groupCombos.map((combo) => {
                   const qty = comboQuantities[combo.id] ?? 0;
-                  const savingsVsMrp = Math.max(
-                    0,
-                    combo.mrpTotal - combo.comboPriceInclGst
+                  const forcepProduct = productsById.get(combo.forcepsProductId);
+                  const savingsVsIndividual = calculateComboSavingsVsIndividual(
+                    combo,
+                    expProduct,
+                    forcepProduct
                   );
                   return (
                     <div
                       key={combo.id}
-                      className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+                      className="flex flex-col gap-2.5 py-3.5 first:pt-0 last:pb-0"
                     >
-                      <div className="min-w-0">
-                        <div className="text-sm font-semibold text-slate-900">
-                          {combo.expanderQty} Expanders + {combo.forcepsQty} Forceps
-                        </div>
-                        <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-slate-600 tabular-nums">
-                          <span className="font-mono font-bold text-slate-900">
-                            {formatINR(combo.comboPriceInclGst)}
-                          </span>
-                          <span aria-hidden="true">·</span>
-                          <span>Save {formatINR(savingsVsMrp)} vs MRP</span>
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="text-sm font-semibold text-slate-900">
+                            {combo.expanderQty} Expanders + {combo.forcepsQty} Forceps
+                          </div>
+                          <div className="mt-1 flex flex-wrap items-baseline gap-x-2 text-xs tabular-nums">
+                            <span className="font-mono text-sm font-bold text-slate-900">
+                              {formatINR(combo.comboPriceInclGst)}
+                            </span>
+                            {savingsVsIndividual > 0 ? (
+                              <span className="font-semibold text-emerald-700">
+                                Save {formatINR(savingsVsIndividual)}
+                              </span>
+                            ) : null}
+                          </div>
                         </div>
                       </div>
 
-                      <div className="flex shrink-0 items-center gap-1">
+                      <div className="flex items-center justify-end gap-1.5">
                         <button
                           type="button"
                           aria-label={`Remove ${combo.name}`}
                           onClick={() =>
                             onChangeComboQuantity(combo.id, Math.max(0, qty - 1))
                           }
-                          className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
+                          className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
                         >
                           <Minus className="h-3.5 w-3.5" />
                         </button>
@@ -111,7 +118,7 @@ export function ComboPackGrid({
                           type="button"
                           aria-label={`Add ${combo.name}`}
                           onClick={() => onChangeComboQuantity(combo.id, qty + 1)}
-                          className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
+                          className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
                         >
                           <Plus className="h-3.5 w-3.5" />
                         </button>

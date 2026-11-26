@@ -18,7 +18,7 @@ export interface Product {
   gstRatePct: number;
   description: string;
   accentTheme: 'blue' | 'lime' | 'terracotta' | 'crimson' | 'slate';
-  imageKey: 'expander' | 'forceps' | 'hero';
+  imageKey: 'b-hex' | 'b-hex-2' | 'b-octa' | 'forceps' | 'expander' | 'hero';
   maxOnlineQty: number;
   stockQty: number;
   reorderLevel: number;
