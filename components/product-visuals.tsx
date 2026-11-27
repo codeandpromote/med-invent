@@ -13,6 +13,7 @@ export const ASSET_PATHS = {
     '/assets/aistudio/Customer_Rates_B-HEX__B-HEX_2.0__B-OCTA___B-HEX_Forceps_27048ef1.jpg',
   readyReckoner:
     '/assets/aistudio/Ready_Reckoner_B-HEX___B-OCTA_Usage_99c2e4df.jpg',
+  stockingGuide: '/assets/aistudio/Stocking_Guide_f7a90ad3.jpg',
   cataloguePdf:
     '/assets/aistudio/Catalogue-2_B-HEX__B-HEX_2.0__B-OCTA_Pupil_Expander___Forceps_8fdfc1bd.pdf',
 } as const;
@@ -90,6 +91,21 @@ export function ReadyReckonerPreview() {
         alt="Ready Reckoner: Which is best suited for PHACO or MSICS — B-HEX, B-HEX 2.0, or B-OCTA 8.00"
         width={1280}
         height={720}
+        className="h-auto w-full object-contain"
+        referrerPolicy="no-referrer"
+      />
+    </div>
+  );
+}
+
+export function StockingGuidePreview() {
+  return (
+    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <Image
+        src={ASSET_PATHS.stockingGuide}
+        alt="Stocking Guide: Wondering Which Pupil Expander to Stock? Choices Simplified for PHACO ONLY, MSICS ONLY, and PHACO & MSICS Surgeons"
+        width={1200}
+        height={1500}
         className="h-auto w-full object-contain"
         referrerPolicy="no-referrer"
       />

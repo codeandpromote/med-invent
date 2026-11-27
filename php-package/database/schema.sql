@@ -1,4 +1,5 @@
 -- Med Invent Devices Pvt Ltd - Customer Pricing & Ordering Calculator
+-- Complete MySQL Schema for cPanel Shared Hosting
 -- Compatible with MySQL 5.7+ / MySQL 8.0+ / MariaDB 10.4+ (InnoDB, utf8mb4)
 
 SET NAMES utf8mb4;
@@ -15,6 +16,7 @@ CREATE TABLE IF NOT EXISTS `medinvent_products` (
   `gst_rate_pct` DECIMAL(5,2) NOT NULL DEFAULT 5.00,
   `description` TEXT NOT NULL,
   `accent_theme` VARCHAR(24) NOT NULL DEFAULT 'blue',
+  `image_path` VARCHAR(255) NOT NULL DEFAULT 'assets/b-hex.jpg',
   `max_online_qty` INT UNSIGNED NOT NULL DEFAULT 20,
   `stock_qty` INT NOT NULL DEFAULT 0,
   `reorder_level` INT NOT NULL DEFAULT 20,
@@ -119,6 +121,24 @@ CREATE TABLE IF NOT EXISTS `medinvent_inventory_logs` (
   CONSTRAINT `fk_inv_product` FOREIGN KEY (`product_id`) REFERENCES `medinvent_products` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS `medinvent_enquiries` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `reference_code` VARCHAR(40) NOT NULL,
+  `sender_name` VARCHAR(120) NOT NULL,
+  `sender_email` VARCHAR(160) NOT NULL,
+  `sender_phone` VARCHAR(30) DEFAULT NULL,
+  `subject` VARCHAR(180) NOT NULL,
+  `message` MEDIUMTEXT NOT NULL,
+  `status` ENUM('New', 'Replied', 'Closed') NOT NULL DEFAULT 'New',
+  `mail_sent` TINYINT(1) NOT NULL DEFAULT 0,
+  `ip_address` VARCHAR(45) DEFAULT NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uniq_ref_code` (`reference_code`),
+  KEY `idx_enq_status_created` (`status`, `created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `medinvent_site_settings` (
   `setting_key` VARCHAR(64) NOT NULL,
   `setting_value` MEDIUMTEXT NOT NULL,
@@ -137,32 +157,41 @@ CREATE TABLE IF NOT EXISTS `medinvent_admin_users` (
   UNIQUE KEY `uniq_admin_email` (`email`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Seed Products
+-- Seed Products (5% GST on Expanders & Forceps)
 INSERT INTO `medinvent_products`
-(`id`, `sku`, `name`, `short_name`, `category`, `mrp`, `expiry_note`, `gst_rate_pct`, `description`, `accent_theme`, `max_online_qty`, `stock_qty`, `reorder_level`, `is_active`, `sort_order`)
+(`id`, `sku`, `name`, `short_name`, `category`, `mrp`, `expiry_note`, `gst_rate_pct`, `description`, `accent_theme`, `image_path`, `max_online_qty`, `stock_qty`, `reorder_level`, `is_active`, `sort_order`)
 VALUES
-('b-hex', 'MID BHEX 1.0', 'B-HEX® Pupil Expander', 'B-HEX®', 'expander', 2995.00, 'Exp 3 Yrs', 5.00, 'Hexagonal, 6.50 mm wide, 0.075 mm (75 um) thick\nSlim, Soft & Gentle, for Phaco surgery.\nSterile single-use peel pack.', 'blue', 20, 148, 30, 1, 1),
-('b-hex-2', 'MID B-HEX 2.0', 'B-HEX® Pupil Expander 2.0', 'B-HEX® 2.0', 'expander', 3555.00, 'Exp 3 Yrs', 5.00, 'Hexagonal, 6.75 mm wide, 0.125 mm (125 um) thick\nBig & Strong, for Phaco Surgery.\nSterile single-use peel pack.', 'lime', 20, 112, 25, 1, 2),
-('b-octa', 'MID B-OCTA 8.0', 'B-OCTA® 8.00 Pupil Expander', 'B-OCTA® 8.00', 'expander', 3555.00, 'Exp 3 Yrs', 5.00, 'Octagonal, 8.00 mm wide, 0.125 mm (125 um) thick\nXL Pupil Expansion for MSICS & Phaco Surgery\nSterile single-use peel pack.', 'terracotta', 20, 64, 20, 1, 3),
-('b-hex-forceps', 'MID BHFC 23G', 'B-HEX® 23G Forceps', 'B-HEX 23G Forceps', 'forceps', 14000.00, 'Reusable Titanium Microforceps', 5.00, 'Genuine \'B-HEX® 23G Forceps\' with B-HEX® & Med Invent Devices® logos is a necessary accessory.\nErgonomic design, Titanium, Autoclavable.', 'crimson', 20, 18, 15, 1, 4)
-ON DUPLICATE KEY UPDATE `name` = VALUES(`name`), `sku` = VALUES(`sku`), `gst_rate_pct` = VALUES(`gst_rate_pct`), `expiry_note` = VALUES(`expiry_note`), `description` = VALUES(`description`);
+('b-hex', 'MID BHEX 1.0', 'B-HEX® Pupil Expander', 'B-HEX®', 'expander', 2995.00, 'Exp 3 Yrs', 5.00, 'Hexagonal, 6.50 mm wide, 0.075 mm (75 um) thick\nSlim, Soft & Gentle, for Phaco surgery.\nSterile single-use peel pack.', 'blue', 'assets/b-hex.jpg', 20, 148, 30, 1, 1),
+('b-hex-2', 'MID B-HEX 2.0', 'B-HEX® Pupil Expander 2.0', 'B-HEX® 2.0', 'expander', 3555.00, 'Exp 3 Yrs', 5.00, 'Hexagonal, 6.75 mm wide, 0.125 mm (125 um) thick\nBig & Strong, for Phaco Surgery.\nSterile single-use peel pack.', 'lime', 'assets/b-hex-2.jpg', 20, 112, 25, 1, 2),
+('b-octa', 'MID B-OCTA 8.0', 'B-OCTA® 8.00 Pupil Expander', 'B-OCTA® 8.00', 'expander', 3555.00, 'Exp 3 Yrs', 5.00, 'Octagonal, 8.00 mm wide, 0.125 mm (125 um) thick\nXL Pupil Expansion for MSICS & Phaco Surgery\nSterile single-use peel pack.', 'terracotta', 'assets/b-octa.jpg', 20, 64, 20, 1, 3),
+('b-hex-forceps', 'MID BHFC 23G', 'B-HEX® 23G Forceps', 'B-HEX 23G Forceps', 'forceps', 14000.00, 'Reusable Titanium Microforceps', 5.00, 'Genuine \'B-HEX® 23G Forceps\' with B-HEX® & Med Invent Devices® logos is a necessary accessory.\nErgonomic design, Titanium, Autoclavable.', 'crimson', 'assets/b-hex-forceps.jpg', 20, 18, 15, 1, 4)
+ON DUPLICATE KEY UPDATE
+  `name` = VALUES(`name`),
+  `sku` = VALUES(`sku`),
+  `gst_rate_pct` = VALUES(`gst_rate_pct`),
+  `expiry_note` = VALUES(`expiry_note`),
+  `image_path` = VALUES(`image_path`),
+  `description` = VALUES(`description`);
 
--- Seed Tiers
+-- Seed Pack Tiers
 INSERT INTO `medinvent_product_tiers` (`product_id`, `min_qty`, `base_rate`, `incl_gst_rate`, `pack_label`) VALUES
-('b-hex', 1, 1800.00, 1890.00, '1 Pc'),
+('b-hex', 1, 1800.00, 1890.00, '1 Pc Pack'),
 ('b-hex', 5, 1500.00, 1575.00, '5 Pcs Pack'),
 ('b-hex', 10, 1450.00, 1522.50, '10 Pcs Pack'),
 ('b-hex', 20, 1400.00, 1470.00, '20 Pcs Pack'),
-('b-hex-2', 1, 2000.00, 2100.00, '1 Pc'),
+('b-hex-2', 1, 2000.00, 2100.00, '1 Pc Pack'),
 ('b-hex-2', 5, 1700.00, 1785.00, '5 Pcs Pack'),
 ('b-hex-2', 10, 1650.00, 1732.50, '10 Pcs Pack'),
 ('b-hex-2', 20, 1600.00, 1680.00, '20 Pcs Pack'),
-('b-octa', 1, 2000.00, 2100.00, '1 Pc'),
+('b-octa', 1, 2000.00, 2100.00, '1 Pc Pack'),
 ('b-octa', 5, 1700.00, 1785.00, '5 Pcs Pack'),
 ('b-octa', 10, 1650.00, 1732.50, '10 Pcs Pack'),
 ('b-octa', 20, 1600.00, 1680.00, '20 Pcs Pack'),
 ('b-hex-forceps', 1, 6285.72, 6600.00, '1 Pc')
-ON DUPLICATE KEY UPDATE `base_rate` = VALUES(`base_rate`), `incl_gst_rate` = VALUES(`incl_gst_rate`);
+ON DUPLICATE KEY UPDATE
+  `base_rate` = VALUES(`base_rate`),
+  `incl_gst_rate` = VALUES(`incl_gst_rate`),
+  `pack_label` = VALUES(`pack_label`);
 
 -- Seed Combos
 INSERT INTO `medinvent_combos`
@@ -177,7 +206,10 @@ VALUES
 ('combo-bocta-2', 'CMB-BOCTA-2', 'B-OCTA® 8.00 + B-HEX 23G Forceps (2 + 1 Pack)', 'b-octa', 2, 'b-hex-forceps', 1, 9889.00, 21110.00, 'terracotta', 1),
 ('combo-bocta-5', 'CMB-BOCTA-5', 'B-OCTA® 8.00 + B-HEX 23G Forceps (5 + 1 Pack)', 'b-octa', 5, 'b-hex-forceps', 1, 15049.00, 31775.00, 'terracotta', 1),
 ('combo-bocta-10', 'CMB-BOCTA-10', 'B-OCTA® 8.00 + B-HEX 23G Forceps (10 + 1 Pack)', 'b-octa', 10, 'b-hex-forceps', 1, 23925.00, 49550.00, 'terracotta', 1)
-ON DUPLICATE KEY UPDATE `name` = VALUES(`name`), `combo_price_incl_gst` = VALUES(`combo_price_incl_gst`);
+ON DUPLICATE KEY UPDATE
+  `name` = VALUES(`name`),
+  `combo_price_incl_gst` = VALUES(`combo_price_incl_gst`),
+  `mrp_total` = VALUES(`mrp_total`);
 
 -- Seed Site Settings
 INSERT INTO `medinvent_site_settings` (`setting_key`, `setting_value`) VALUES
@@ -194,10 +226,5 @@ INSERT INTO `medinvent_site_settings` (`setting_key`, `setting_value`) VALUES
 ('portal_passcode_enabled', '0'),
 ('portal_passcode', 'BHEX2026')
 ON DUPLICATE KEY UPDATE `setting_value` = VALUES(`setting_value`);
-
--- Default Admin User (Password: MedInvent@2026 - change immediately after login)
-INSERT INTO `medinvent_admin_users` (`email`, `password_hash`, `full_name`) VALUES
-('admin@medinventdevices.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Med Invent Administrator')
-ON DUPLICATE KEY UPDATE `email` = VALUES(`email`);
 
 SET FOREIGN_KEY_CHECKS = 1;

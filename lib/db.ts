@@ -2,6 +2,7 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import type {
   ComboPack,
+  EnquiryRecord,
   InventoryLog,
   OrderRecord,
   Product,
@@ -20,6 +21,7 @@ export interface StoreData {
   combos: ComboPack[];
   orders: OrderRecord[];
   inventoryLogs: InventoryLog[];
+  enquiries: EnquiryRecord[];
   settings: SiteSettings;
 }
 
@@ -34,6 +36,7 @@ function createInitialStore(): StoreData {
     combos: structuredClone(SEED_COMBOS),
     orders: structuredClone(SEED_ORDERS),
     inventoryLogs: structuredClone(SEED_INVENTORY_LOGS),
+    enquiries: [],
     settings: structuredClone(SEED_SETTINGS),
   };
 }
@@ -49,6 +52,7 @@ export async function readStore(): Promise<StoreData> {
       inventoryLogs: Array.isArray(parsed.inventoryLogs)
         ? parsed.inventoryLogs
         : SEED_INVENTORY_LOGS,
+      enquiries: Array.isArray(parsed.enquiries) ? parsed.enquiries : [],
       settings: parsed.settings ?? SEED_SETTINGS,
     };
   } catch {

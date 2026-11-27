@@ -23,6 +23,7 @@ import type {
 } from '@/lib/types';
 import { ComboPackGrid } from './combo-pack-grid';
 import { CustomerPortalGate } from './customer-portal-gate';
+import { EmailComposeModal } from './email-compose-modal';
 import { OrderSummaryCheckout } from './order-summary-checkout';
 import { ProductConfiguratorCard } from './product-configurator-card';
 import {
@@ -30,6 +31,7 @@ import {
   HeroDeviceVisual,
   OfficialRateCardPreview,
   ReadyReckonerPreview,
+  StockingGuidePreview,
 } from './product-visuals';
 
 interface CatalogResponse {
@@ -47,8 +49,9 @@ export function CalculatorWorkspace() {
   const [comboQuantities, setComboQuantities] = useState<Record<string, number>>({});
   const [showRateCard, setShowRateCard] = useState(false);
   const [activeResourceModal, setActiveResourceModal] = useState<
-    null | 'catalogue' | 'ready-reckoner'
+    null | 'catalogue' | 'ready-reckoner' | 'stocking-guide'
   >(null);
+  const [showEmailCompose, setShowEmailCompose] = useState(false);
 
   const fetchCatalog = useCallback(async () => {
     try {
@@ -182,6 +185,13 @@ export function CalculatorWorkspace() {
             >
               Ready Reckoner
             </button>
+            <button
+              type="button"
+              onClick={() => setActiveResourceModal('stocking-guide')}
+              className="text-[#1D4ED8] transition-colors hover:text-[#1E3A8A] hover:underline whitespace-nowrap shrink-0"
+            >
+              Stocking Guide
+            </button>
             <Link
               href="/admin"
               className="transition-colors hover:text-slate-900 whitespace-nowrap shrink-0"
@@ -201,7 +211,13 @@ export function CalculatorWorkspace() {
               <span>{contactPhone}</span>
             </a>
             <a
-              href={`mailto:${contactEmail}`}
+              href={`mailto:${contactEmail}?subject=${encodeURIComponent(
+                'Product / Order Enquiry — Med Invent Devices'
+              )}`}
+              onClick={(e) => {
+                e.preventDefault();
+                setShowEmailCompose(true);
+              }}
               className="inline-flex items-center gap-1 text-[11px] font-medium text-[#1D4ED8] transition-colors hover:text-[#1E3A8A] hover:underline whitespace-nowrap shrink-0"
             >
               <Mail className="h-3 w-3" />
@@ -276,6 +292,14 @@ export function CalculatorWorkspace() {
                     <FileText className="h-3.5 w-3.5" />
                     <span>Ready Reckoner</span>
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveResourceModal('stocking-guide')}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-[#1D4ED8]"
+                  >
+                    <FileText className="h-3.5 w-3.5" />
+                    <span>Stocking Guide</span>
+                  </button>
                   <Link
                     href="/admin"
                     className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-slate-700"
@@ -318,12 +342,12 @@ export function CalculatorWorkspace() {
               <div className="space-y-8 lg:col-span-7">
                 <section className="space-y-4">
                   <div>
-                    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                      <h2 className="font-display text-xl font-bold text-slate-900">
-                        01. Select Pupil Expanders &amp; B-HEX Forceps
-                      </h2>
-                      <div className="flex items-center gap-1.5 text-sm">
-                        <span className="font-bold text-[#1E3A8A]">
+                    <h2 className="font-display text-xl font-bold text-slate-900">
+                      01. Select Pupil Expanders &amp; B-HEX Forceps
+                    </h2>
+                    <div className="mt-2 space-y-1.5 text-sm">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                        <span className="font-bold text-[#0F172A]">
                           Which to Order?
                         </span>
                         <button
@@ -334,8 +358,20 @@ export function CalculatorWorkspace() {
                           View Ready Reckoner
                         </button>
                       </div>
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                        <span className="font-bold text-[#0F172A]">
+                          I do Phaco/ MSICS/ Both. Which Pupil Expander should I stock?
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setActiveResourceModal('stocking-guide')}
+                          className="font-semibold text-[#1D4ED8] hover:text-[#1E3A8A] hover:underline whitespace-nowrap"
+                        >
+                          View Stocking Guide
+                        </button>
+                      </div>
                     </div>
-                    <p className="mt-1 text-sm text-slate-600">
+                    <p className="mt-2 text-sm text-slate-600">
                       Enter any quantity from 1 to 20 pcs. Intermediate quantities
                       automatically receive the lower pack tier rate.
                     </p>
@@ -353,64 +389,6 @@ export function CalculatorWorkspace() {
                     ))}
                   </div>
                 </section>
-
-                <ComboPackGrid
-                  combos={catalog.combos}
-                  products={catalog.products}
-                  comboQuantities={comboQuantities}
-                  distributorDisclaimer={catalog.settings.distributorDisclaimer}
-                  onChangeComboQuantity={handleChangeComboQty}
-                />
-
-                {/* Official Reference Rate Card Toggle */}
-                <section
-                  id="rate-card"
-                  className="rounded-xl border border-slate-200 bg-white p-5"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                      <h2 className="font-display text-base font-bold text-slate-900">
-                        Official Customer Rate Sheet Reference
-                      </h2>
-                      <p className="mt-0.5 text-xs text-slate-600">
-                        Verify published pack tiers, MRP, and combo pricing directly
-                        against the Med Invent Devices rate card.
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setShowRateCard((prev) => !prev)}
-                      className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
-                    >
-                      {showRateCard ? 'Hide Rate Sheet' : 'View Official Rate Sheet'}
-                    </button>
-                  </div>
-                  {showRateCard ? (
-                    <div className="mt-4">
-                      <OfficialRateCardPreview />
-                    </div>
-                  ) : null}
-                </section>
-
-                {/* Bottom Quick Reference Actions (Catalogue & Ready Reckoner) */}
-                <div className="flex flex-wrap items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setActiveResourceModal('catalogue')}
-                    className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-[#1D4ED8] transition-colors hover:border-[#1D4ED8] hover:bg-[#EFF6FF] whitespace-nowrap"
-                  >
-                    <BookOpen className="h-4 w-4" />
-                    <span>View Catalogue</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setActiveResourceModal('ready-reckoner')}
-                    className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-[#1D4ED8] transition-colors hover:border-[#1D4ED8] hover:bg-[#EFF6FF] whitespace-nowrap"
-                  >
-                    <FileText className="h-4 w-4" />
-                    <span>View Ready Reckoner</span>
-                  </button>
-                </div>
               </div>
 
               <div className="lg:col-span-5">
@@ -423,6 +401,75 @@ export function CalculatorWorkspace() {
                   onResetSelection={handleResetSelection}
                   onOrderCreated={() => void fetchCatalog()}
                 />
+              </div>
+            </div>
+
+            {/* Full-Width Section 02: Discounted Combo Promo Packs & Reference Resources */}
+            <div className="mt-10 space-y-6">
+              <ComboPackGrid
+                combos={catalog.combos}
+                products={catalog.products}
+                comboQuantities={comboQuantities}
+                distributorDisclaimer={catalog.settings.distributorDisclaimer}
+                onChangeComboQuantity={handleChangeComboQty}
+              />
+
+              {/* Official Reference Rate Card Toggle */}
+              <section
+                id="rate-card"
+                className="rounded-xl border border-slate-200 bg-white p-5"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="font-display text-base font-bold text-slate-900">
+                      Official Customer Rate Sheet Reference
+                    </h2>
+                    <p className="mt-0.5 text-xs text-slate-600">
+                      Verify published pack tiers, MRP, and combo pricing directly
+                      against the Med Invent Devices rate card.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowRateCard((prev) => !prev)}
+                    className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+                  >
+                    {showRateCard ? 'Hide Rate Sheet' : 'View Official Rate Sheet'}
+                  </button>
+                </div>
+                {showRateCard ? (
+                  <div className="mt-4">
+                    <OfficialRateCardPreview />
+                  </div>
+                ) : null}
+              </section>
+
+              {/* Bottom Quick Reference Actions (Catalogue, Ready Reckoner & Stocking Guide) */}
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setActiveResourceModal('catalogue')}
+                  className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-[#1D4ED8] transition-colors hover:border-[#1D4ED8] hover:bg-[#EFF6FF] whitespace-nowrap"
+                >
+                  <BookOpen className="h-4 w-4" />
+                  <span>View Catalogue</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveResourceModal('ready-reckoner')}
+                  className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-[#1D4ED8] transition-colors hover:border-[#1D4ED8] hover:bg-[#EFF6FF] whitespace-nowrap"
+                >
+                  <FileText className="h-4 w-4" />
+                  <span>View Ready Reckoner</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveResourceModal('stocking-guide')}
+                  className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-[#1D4ED8] transition-colors hover:border-[#1D4ED8] hover:bg-[#EFF6FF] whitespace-nowrap"
+                >
+                  <FileText className="h-4 w-4" />
+                  <span>View Stocking Guide</span>
+                </button>
               </div>
             </div>
           </>
@@ -450,7 +497,13 @@ export function CalculatorWorkspace() {
               <span>
                 email:{' '}
                 <a
-                  href={`mailto:${contactEmail}`}
+                  href={`mailto:${contactEmail}?subject=${encodeURIComponent(
+                    'Product / Order Enquiry — Med Invent Devices'
+                  )}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setShowEmailCompose(true);
+                  }}
                   className="font-medium text-[#1D4ED8] hover:underline"
                 >
                   {contactEmail}
@@ -474,7 +527,7 @@ export function CalculatorWorkspace() {
         </div>
       </footer>
 
-      {/* Catalogue & Ready Reckoner Viewer Modal */}
+      {/* Catalogue, Ready Reckoner & Stocking Guide Viewer Modal */}
       {activeResourceModal ? (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4"
@@ -491,12 +544,16 @@ export function CalculatorWorkspace() {
                 >
                   {activeResourceModal === 'catalogue'
                     ? 'Product Catalogue — B-HEX, B-HEX 2.0, B-OCTA & B-HEX 23G Forceps'
-                    : 'Ready Reckoner — Which Pupil Expander to Order?'}
+                    : activeResourceModal === 'ready-reckoner'
+                      ? 'Ready Reckoner — Which Pupil Expander to Order?'
+                      : 'Stocking Guide — Wondering Which Pupil Expander to Stock?'}
                 </h2>
                 <p className="text-xs text-slate-500">
                   {activeResourceModal === 'catalogue'
                     ? 'Official Med Invent Devices Pvt. Ltd. Product Brochure (PDF)'
-                    : 'Clinical selection guide for PHACO, MSICS, Elastic & Rigid Pupils'}
+                    : activeResourceModal === 'ready-reckoner'
+                      ? 'Clinical selection guide for PHACO, MSICS, Elastic & Rigid Pupils'
+                      : 'Choices simplified for PHACO ONLY, MSICS ONLY & PHACO + MSICS surgeons'}
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -504,7 +561,9 @@ export function CalculatorWorkspace() {
                   href={
                     activeResourceModal === 'catalogue'
                       ? ASSET_PATHS.cataloguePdf
-                      : ASSET_PATHS.readyReckoner
+                      : activeResourceModal === 'ready-reckoner'
+                        ? ASSET_PATHS.readyReckoner
+                        : ASSET_PATHS.stockingGuide
                   }
                   target="_blank"
                   rel="noopener noreferrer"
@@ -540,12 +599,23 @@ export function CalculatorWorkspace() {
                   title="Med Invent Devices Product Catalogue PDF"
                   className="h-[72vh] w-full rounded-lg border border-slate-200 bg-white"
                 />
-              ) : (
+              ) : activeResourceModal === 'ready-reckoner' ? (
                 <ReadyReckonerPreview />
+              ) : (
+                <StockingGuidePreview />
               )}
             </div>
           </div>
         </div>
+      ) : null}
+
+      {/* Direct Email Composing Modal */}
+      {showEmailCompose ? (
+        <EmailComposeModal
+          recipientEmail={contactEmail}
+          companyName={settings?.companyName ?? 'Med Invent Devices Pvt Ltd'}
+          onClose={() => setShowEmailCompose(false)}
+        />
       ) : null}
 
       {/* Mobile Compact Sticky Summary Bar (<= 15% mobile viewport height) */}

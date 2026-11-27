@@ -179,3 +179,15 @@ export interface InventoryLog {
   actor: string;
   createdAt: string;
 }
+
+export interface EnquiryRecord {
+  id: string;
+  referenceCode: string;
+  senderName: string;
+  senderEmail: string;
+  senderPhone: string;
+  subject: string;
+  message: string;
+  status: 'New' | 'Replied' | 'Closed';
+  createdAt: string;
+}
