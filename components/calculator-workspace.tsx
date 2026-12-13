@@ -334,12 +334,14 @@ export function CalculatorWorkspace() {
               </div>
             </section>
 
-            {/* Main 2-Column Calculator & Checkout Grid */}
+            {/* Unified Responsive Calculator Grid:
+                Mobile (< lg): 01 Products -> 02 Combo Packs -> Order Summary & Customer Details -> Rate Card & Resources
+                Desktop (>= lg): Row 1 (01 Products [7] + Order Summary & Details [5]) -> Row 2 (02 Combo Packs [12]) -> Row 3 (Rate Card & Resources [12]) */}
             <div
               id="calculator"
-              className="grid grid-cols-1 gap-7 lg:grid-cols-12 lg:items-start"
+              className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start lg:gap-x-7 lg:gap-y-10"
             >
-              <div className="space-y-8 lg:col-span-7">
+              <div className="order-1 space-y-8 lg:order-1 lg:col-span-7">
                 <section className="space-y-4">
                   <div>
                     <h2 className="font-display text-xl font-bold text-slate-900">
@@ -391,7 +393,19 @@ export function CalculatorWorkspace() {
                 </section>
               </div>
 
-              <div className="lg:col-span-5">
+              {/* Section 02: Discounted Combo Promo Packs (2nd on mobile before details; full-width Row 2 on desktop) */}
+              <div className="order-2 lg:order-3 lg:col-span-12">
+                <ComboPackGrid
+                  combos={catalog.combos}
+                  products={catalog.products}
+                  comboQuantities={comboQuantities}
+                  distributorDisclaimer={catalog.settings.distributorDisclaimer}
+                  onChangeComboQuantity={handleChangeComboQty}
+                />
+              </div>
+
+              {/* Order Request Summary & Customer Details (3rd on mobile after combos; Row 1 right column on desktop) */}
+              <div className="order-3 lg:order-2 lg:col-span-5">
                 <OrderSummaryCheckout
                   breakdown={breakdown}
                   settings={catalog.settings}
@@ -402,74 +416,66 @@ export function CalculatorWorkspace() {
                   onOrderCreated={() => void fetchCatalog()}
                 />
               </div>
-            </div>
 
-            {/* Full-Width Section 02: Discounted Combo Promo Packs & Reference Resources */}
-            <div className="mt-10 space-y-6">
-              <ComboPackGrid
-                combos={catalog.combos}
-                products={catalog.products}
-                comboQuantities={comboQuantities}
-                distributorDisclaimer={catalog.settings.distributorDisclaimer}
-                onChangeComboQuantity={handleChangeComboQty}
-              />
-
-              {/* Official Reference Rate Card Toggle */}
-              <section
-                id="rate-card"
-                className="rounded-xl border border-slate-200 bg-white p-5"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <h2 className="font-display text-base font-bold text-slate-900">
-                      Official Customer Rate Sheet Reference
-                    </h2>
-                    <p className="mt-0.5 text-xs text-slate-600">
-                      Verify published pack tiers, MRP, and combo pricing directly
-                      against the Med Invent Devices rate card.
-                    </p>
+              {/* Reference Rate Card & Bottom Quick Reference Actions (4th on both mobile and desktop) */}
+              <div className="order-4 space-y-6 lg:order-4 lg:col-span-12">
+                {/* Official Reference Rate Card Toggle */}
+                <section
+                  id="rate-card"
+                  className="scroll-mt-20 rounded-xl border border-slate-200 bg-white p-5"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h2 className="font-display text-base font-bold text-slate-900">
+                        Official Customer Rate Sheet Reference
+                      </h2>
+                      <p className="mt-0.5 text-xs text-slate-600">
+                        Verify published pack tiers, MRP, and combo pricing directly
+                        against the Med Invent Devices rate card.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowRateCard((prev) => !prev)}
+                      className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+                    >
+                      {showRateCard ? 'Hide Rate Sheet' : 'View Official Rate Sheet'}
+                    </button>
                   </div>
+                  {showRateCard ? (
+                    <div className="mt-4">
+                      <OfficialRateCardPreview />
+                    </div>
+                  ) : null}
+                </section>
+
+                {/* Bottom Quick Reference Actions (Catalogue, Ready Reckoner & Stocking Guide) */}
+                <div className="flex flex-wrap items-center gap-3">
                   <button
                     type="button"
-                    onClick={() => setShowRateCard((prev) => !prev)}
-                    className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+                    onClick={() => setActiveResourceModal('catalogue')}
+                    className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-[#1D4ED8] transition-colors hover:border-[#1D4ED8] hover:bg-[#EFF6FF] whitespace-nowrap"
                   >
-                    {showRateCard ? 'Hide Rate Sheet' : 'View Official Rate Sheet'}
+                    <BookOpen className="h-4 w-4" />
+                    <span>View Catalogue</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveResourceModal('ready-reckoner')}
+                    className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-[#1D4ED8] transition-colors hover:border-[#1D4ED8] hover:bg-[#EFF6FF] whitespace-nowrap"
+                  >
+                    <FileText className="h-4 w-4" />
+                    <span>View Ready Reckoner</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveResourceModal('stocking-guide')}
+                    className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-[#1D4ED8] transition-colors hover:border-[#1D4ED8] hover:bg-[#EFF6FF] whitespace-nowrap"
+                  >
+                    <FileText className="h-4 w-4" />
+                    <span>View Stocking Guide</span>
                   </button>
                 </div>
-                {showRateCard ? (
-                  <div className="mt-4">
-                    <OfficialRateCardPreview />
-                  </div>
-                ) : null}
-              </section>
-
-              {/* Bottom Quick Reference Actions (Catalogue, Ready Reckoner & Stocking Guide) */}
-              <div className="flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => setActiveResourceModal('catalogue')}
-                  className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-[#1D4ED8] transition-colors hover:border-[#1D4ED8] hover:bg-[#EFF6FF] whitespace-nowrap"
-                >
-                  <BookOpen className="h-4 w-4" />
-                  <span>View Catalogue</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveResourceModal('ready-reckoner')}
-                  className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-[#1D4ED8] transition-colors hover:border-[#1D4ED8] hover:bg-[#EFF6FF] whitespace-nowrap"
-                >
-                  <FileText className="h-4 w-4" />
-                  <span>View Ready Reckoner</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveResourceModal('stocking-guide')}
-                  className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-[#1D4ED8] transition-colors hover:border-[#1D4ED8] hover:bg-[#EFF6FF] whitespace-nowrap"
-                >
-                  <FileText className="h-4 w-4" />
-                  <span>View Stocking Guide</span>
-                </button>
               </div>
             </div>
           </>

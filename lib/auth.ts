@@ -1,17 +1,26 @@
 import crypto from 'node:crypto';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 
 export const ADMIN_COOKIE_NAME = 'mid_admin_session';
 export const PORTAL_COOKIE_NAME = 'mid_portal_access';
 
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@medinventdevices.com';
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'MedInvent@2026';
-const SESSION_SECRET =
-  process.env.SESSION_SECRET || 'medinvent-devices-shared-secret-2026-india';
+
+const globalForSecret = globalThis as unknown as { __midSessionSecret?: string };
+function getSessionSecret(): string {
+  if (process.env.SESSION_SECRET && process.env.SESSION_SECRET.trim().length >= 16) {
+    return process.env.SESSION_SECRET.trim();
+  }
+  if (!globalForSecret.__midSessionSecret) {
+    globalForSecret.__midSessionSecret = crypto.randomBytes(32).toString('hex');
+  }
+  return globalForSecret.__midSessionSecret;
+}
 
 function signPayload(payload: string): string {
   return crypto
-    .createHmac('sha256', SESSION_SECRET)
+    .createHmac('sha256', getSessionSecret())
     .update(payload)
     .digest('hex');
 }
@@ -38,21 +47,51 @@ export function verifyAdminSessionToken(token: string | undefined): boolean {
   if (!payload.startsWith('admin:')) return false;
   const expected = signPayload(payload);
   try {
-    return crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected));
+    const sigBuf = Buffer.from(sig);
+    const expBuf = Buffer.from(expected);
+    if (sigBuf.length !== expBuf.length) return false;
+    return crypto.timingSafeEqual(sigBuf, expBuf);
   } catch {
     return false;
   }
 }
 
 export async function isAdminAuthenticated(): Promise<boolean> {
+  const hdrs = await headers();
+  const authHeader = hdrs.get('authorization') || '';
+  if (authHeader.startsWith('Bearer ')) {
+    const bearer = authHeader.slice(7).trim();
+    if (verifyAdminSessionToken(bearer)) {
+      return true;
+    }
+  }
   const cookieStore = await cookies();
   const token = cookieStore.get(ADMIN_COOKIE_NAME)?.value;
   return verifyAdminSessionToken(token);
 }
 
+export function buildIframeSafeCookie(
+  name: string,
+  value: string,
+  maxAgeSeconds: number,
+  isHttps: boolean
+): string {
+  const attrs = [
+    `${name}=${encodeURIComponent(value)}`,
+    'Path=/',
+    'HttpOnly',
+    `Max-Age=${maxAgeSeconds}`,
+  ];
+  if (isHttps) {
+    attrs.push('Secure', 'SameSite=None', 'Partitioned');
+  } else {
+    attrs.push('SameSite=Lax');
+  }
+  return attrs.join('; ');
+}
+
 export function createPortalAccessToken(passcode: string): string {
-  const hash = signPayload(`portal:${passcode}`);
-  return hash;
+  return signPayload(`portal:${passcode}`);
 }
 
 export function verifyPortalAccessToken(
@@ -62,7 +101,10 @@ export function verifyPortalAccessToken(
   if (!token) return false;
   const expected = signPayload(`portal:${expectedPasscode}`);
   try {
-    return crypto.timingSafeEqual(Buffer.from(token), Buffer.from(expected));
+    const tokBuf = Buffer.from(token);
+    const expBuf = Buffer.from(expected);
+    if (tokBuf.length !== expBuf.length) return false;
+    return crypto.timingSafeEqual(tokBuf, expBuf);
   } catch {
     return false;
   }

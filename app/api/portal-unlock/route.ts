@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { readStore } from '@/lib/db';
-import { createPortalAccessToken, PORTAL_COOKIE_NAME } from '@/lib/auth';
+import {
+  buildIframeSafeCookie,
+  createPortalAccessToken,
+  PORTAL_COOKIE_NAME,
+} from '@/lib/auth';
 
 export async function POST(req: NextRequest) {
   try {
@@ -20,13 +24,15 @@ export async function POST(req: NextRequest) {
     }
 
     const token = createPortalAccessToken(store.settings.portalPasscode);
+    const isHttps =
+      (req.headers.get('x-forwarded-proto')?.split(',')[0].trim().toLowerCase() ===
+        'https') ||
+      req.url.startsWith('https://');
     const res = NextResponse.json({ ok: true, unlocked: true });
-    res.cookies.set(PORTAL_COOKIE_NAME, token, {
-      httpOnly: true,
-      sameSite: 'lax',
-      path: '/',
-      maxAge: 60 * 60 * 24 * 7,
-    });
+    res.headers.append(
+      'Set-Cookie',
+      buildIframeSafeCookie(PORTAL_COOKIE_NAME, token, 60 * 60 * 24 * 7, isHttps)
+    );
     return res;
   } catch {
     return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });

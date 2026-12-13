@@ -17,6 +17,7 @@ import type {
   Product,
   SiteSettings,
 } from '@/lib/types';
+import { adminFetch, clearAdminToken } from '@/lib/admin-client';
 import { AdminDashboardTab } from './admin-dashboard-tab';
 import { AdminInventoryTab } from './admin-inventory-tab';
 import { AdminLogin } from './admin-login';
@@ -52,14 +53,14 @@ export function AdminConsole() {
 
   const loadOverview = useCallback(async () => {
     try {
-      const authRes = await fetch('/api/admin/auth', { cache: 'no-store' });
+      const authRes = await adminFetch('/api/admin/auth', { cache: 'no-store' });
       const authJson = (await authRes.json()) as { authenticated?: boolean };
       if (!authJson.authenticated) {
         setAuthenticated(false);
         setData(null);
         return;
       }
-      const res = await fetch('/api/admin/overview', { cache: 'no-store' });
+      const res = await adminFetch('/api/admin/overview', { cache: 'no-store' });
       if (res.status === 401) {
         setAuthenticated(false);
         setData(null);
@@ -80,7 +81,7 @@ export function AdminConsole() {
     let active = true;
     (async () => {
       try {
-        const authRes = await fetch('/api/admin/auth', { cache: 'no-store' });
+        const authRes = await adminFetch('/api/admin/auth', { cache: 'no-store' });
         const authJson = (await authRes.json()) as { authenticated?: boolean };
         if (!active) return;
         if (!authJson.authenticated) {
@@ -88,7 +89,7 @@ export function AdminConsole() {
           setData(null);
           return;
         }
-        const res = await fetch('/api/admin/overview', { cache: 'no-store' });
+        const res = await adminFetch('/api/admin/overview', { cache: 'no-store' });
         if (!active) return;
         if (res.status === 401) {
           setAuthenticated(false);
@@ -113,7 +114,8 @@ export function AdminConsole() {
   }, []);
 
   async function handleLogout() {
-    await fetch('/api/admin/auth', { method: 'DELETE' });
+    await adminFetch('/api/admin/auth', { method: 'DELETE' });
+    clearAdminToken();
     setAuthenticated(false);
     setData(null);
   }

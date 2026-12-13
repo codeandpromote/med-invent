@@ -87,8 +87,19 @@ $telDigits = preg_replace('/\s+/', '', (string)$settings['display_phone']) ?: '+
     .chip-btn { background:#F8FAFC; border:1px solid var(--border); color:var(--blue); font-size:12px; font-weight:600; padding:6px 11px; border-radius:8px; cursor:pointer; text-decoration:none; }
 
     .layout-grid { display:grid; grid-template-columns:1fr; gap:28px; align-items:start; }
-    @media(min-width:1024px){ .layout-grid { grid-template-columns:1.38fr 0.96fr; } }
-    .sticky-col { position:sticky; top:82px; }
+    .grid-products { order:1; }
+    .grid-combos { order:2; scroll-margin-top:84px; }
+    .grid-checkout { order:3; scroll-margin-top:84px; }
+    .grid-resources { order:4; }
+    .sticky-col { position:static; }
+    @media(min-width:1024px){
+      .layout-grid { grid-template-columns:1.38fr 0.96fr; row-gap:36px; }
+      .grid-products { order:1; grid-column:1 / 2; }
+      .grid-checkout { order:2; grid-column:2 / 3; }
+      .grid-combos { order:3; grid-column:1 / -1; }
+      .grid-resources { order:4; grid-column:1 / -1; }
+      .sticky-col { position:sticky; top:82px; }
+    }
 
     .sec-title { font-size:20px; font-weight:800; letter-spacing:-0.015em; margin:0; }
     .guide-lines { margin-top:8px; display:flex; flex-direction:column; gap:5px; font-size:14px; }
@@ -264,11 +275,13 @@ $telDigits = preg_replace('/\s+/', '', (string)$settings['display_phone']) ?: '+
     </div>
   </section>
 
-  <!-- Main 2-Column Workspace -->
+  <!-- Unified Responsive Calculator Grid:
+       Mobile (<1024px): 01 Products -> 02 Combos -> Order Summary & Customer Details -> Rate Card & Resources
+       Desktop (>=1024px): Row 1 (01 Products + Order Summary & Details) -> Row 2 (Full-Width 02 Combos) -> Row 3 (Rate Card & Resources) -->
   <div id="calculator" class="layout-grid">
-    <div>
+    <div class="grid-products">
       <!-- Section 01 -->
-      <section style="margin-bottom:28px;">
+      <section>
         <h2 class="sec-title">01. Select Pupil Expanders &amp; B-HEX Forceps</h2>
         <div class="guide-lines">
           <div class="guide-line">
@@ -286,8 +299,16 @@ $telDigits = preg_replace('/\s+/', '', (string)$settings['display_phone']) ?: '+
       </section>
     </div>
 
-    <!-- Right Sticky Summary & Checkout -->
-    <aside id="checkout-summary" class="sticky-col">
+    <!-- Section 02: Discounted Combo Promo Packs (2nd on mobile before details; full-width Row 2 on desktop) -->
+    <section id="combos" class="grid-combos">
+      <h2 class="sec-title">02. Discounted Combo Promo Packs</h2>
+      <p class="sec-sub">Select multiple identical combos or pair combos with additional standalone expanders.</p>
+      <div class="combo-disclaimer"><?= e($settings['distributor_disclaimer']) ?></div>
+      <div id="combo-columns" class="combo-cols"></div>
+    </section>
+
+    <!-- Right Sticky Summary & Checkout (3rd on mobile after combos; Row 1 right column on desktop) -->
+    <aside id="checkout-summary" class="sticky-col grid-checkout">
       <div class="summary-card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
           <h2 style="margin:0;font-size:18px;">Order Request Summary</h2>
@@ -362,36 +383,28 @@ $telDigits = preg_replace('/\s+/', '', (string)$settings['display_phone']) ?: '+
         </div>
       </div>
     </aside>
-  </div>
 
-  <!-- Full-Width Section 02: Discounted Combo Promo Packs & Reference Resources -->
-  <div style="margin-top:36px;">
-    <section id="combos" style="margin-bottom:24px;">
-      <h2 class="sec-title">02. Discounted Combo Promo Packs</h2>
-      <p class="sec-sub">Select multiple identical combos or pair combos with additional standalone expanders.</p>
-      <div class="combo-disclaimer"><?= e($settings['distributor_disclaimer']) ?></div>
-      <div id="combo-columns" class="combo-cols"></div>
-    </section>
-
-    <!-- Official Rate Card Reference -->
-    <section id="rate-card" class="card" style="padding:18px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-        <div>
-          <h2 style="margin:0;font-size:16px;">Official Customer Rate Sheet Reference</h2>
-          <p style="margin:3px 0 0;font-size:12.5px;color:var(--muted);">Verify published pack tiers, MRP, and combo pricing directly against the Med Invent Devices rate card.</p>
+    <!-- Official Rate Card Reference & Bottom Quick Reference Tabs (4th on both mobile and desktop) -->
+    <div class="grid-resources">
+      <section id="rate-card" class="card" style="padding:18px;scroll-margin-top:84px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div>
+            <h2 style="margin:0;font-size:16px;">Official Customer Rate Sheet Reference</h2>
+            <p style="margin:3px 0 0;font-size:12.5px;color:var(--muted);">Verify published pack tiers, MRP, and combo pricing directly against the Med Invent Devices rate card.</p>
+          </div>
+          <button type="button" id="toggle-rate-btn" class="res-btn" style="color:var(--navy);" onclick="toggleRateCard()">View Official Rate Sheet</button>
         </div>
-        <button type="button" id="toggle-rate-btn" class="res-btn" style="color:var(--navy);" onclick="toggleRateCard()">View Official Rate Sheet</button>
-      </div>
-      <div id="rate-card-img" style="display:none;margin-top:14px;">
-        <img src="assets/rate-card.jpg" alt="Med Invent Devices Official Customer Rate Sheet" style="width:100%;height:auto;border-radius:10px;border:1px solid var(--border);" />
-      </div>
-    </section>
+        <div id="rate-card-img" style="display:none;margin-top:14px;">
+          <img src="assets/rate-card.jpg" alt="Med Invent Devices Official Customer Rate Sheet" style="width:100%;height:auto;border-radius:10px;border:1px solid var(--border);" />
+        </div>
+      </section>
 
-    <!-- Bottom Quick Reference Tabs -->
-    <div class="res-btn-row">
-      <button type="button" class="res-btn" onclick="openResource('catalogue')">View Catalogue</button>
-      <button type="button" class="res-btn" onclick="openResource('ready-reckoner')">View Ready Reckoner</button>
-      <button type="button" class="res-btn" onclick="openResource('stocking-guide')">View Stocking Guide</button>
+      <!-- Bottom Quick Reference Tabs -->
+      <div class="res-btn-row">
+        <button type="button" class="res-btn" onclick="openResource('catalogue')">View Catalogue</button>
+        <button type="button" class="res-btn" onclick="openResource('ready-reckoner')">View Ready Reckoner</button>
+        <button type="button" class="res-btn" onclick="openResource('stocking-guide')">View Stocking Guide</button>
+      </div>
     </div>
   </div>
 <?php endif; ?>

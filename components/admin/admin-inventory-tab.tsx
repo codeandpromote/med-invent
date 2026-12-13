@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { PackagePlus, Plus, Save, Trash2, X } from 'lucide-react';
+import { adminFetch } from '@/lib/admin-client';
 import { formatINR } from '@/lib/pricing';
 import type { ComboPack, Product, ProductCategory, ProductTier } from '@/lib/types';
 
@@ -44,7 +45,7 @@ export function AdminInventoryTab({
     setErrorMessage('');
     setStatusMessage('');
     if (!deltaValue) return;
-    const res = await fetch(`/api/admin/products/${productId}`, {
+    const res = await adminFetch(`/api/admin/products/${productId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -70,7 +71,7 @@ export function AdminInventoryTab({
     if (!editingProduct) return;
     setErrorMessage('');
     setStatusMessage('');
-    const res = await fetch(`/api/admin/products/${editingProduct.id}`, {
+    const res = await adminFetch(`/api/admin/products/${editingProduct.id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -117,7 +118,7 @@ export function AdminInventoryTab({
             { minQty: 1, inclGstRate: Number(newRate1), baseRate: toBase(Number(newRate1)), packLabel: '1 Pc' },
           ];
 
-    const res = await fetch('/api/admin/products', {
+    const res = await adminFetch('/api/admin/products', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -150,7 +151,7 @@ export function AdminInventoryTab({
   async function handleDeleteProduct(product: Product) {
     setErrorMessage('');
     setStatusMessage('');
-    const res = await fetch(`/api/admin/products/${product.id}`, {
+    const res = await adminFetch(`/api/admin/products/${product.id}`, {
       method: 'DELETE',
     });
     const data = await res.json();
@@ -164,7 +165,7 @@ export function AdminInventoryTab({
 
   async function handleSaveComboPrice(combo: ComboPack) {
     const nextPrice = comboDrafts[combo.id] ?? combo.comboPriceInclGst;
-    const res = await fetch('/api/admin/combos', {
+    const res = await adminFetch('/api/admin/combos', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id: combo.id, comboPriceInclGst: Number(nextPrice) }),
@@ -176,7 +177,7 @@ export function AdminInventoryTab({
   }
 
   async function handleToggleComboActive(combo: ComboPack) {
-    const res = await fetch('/api/admin/combos', {
+    const res = await adminFetch('/api/admin/combos', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id: combo.id, isActive: !combo.isActive }),

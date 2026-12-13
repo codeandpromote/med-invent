@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Download, FileCode2, Plus, Save, Trash2 } from 'lucide-react';
+import { adminFetch } from '@/lib/admin-client';
 import type { SiteSettings } from '@/lib/types';
 
 interface AdminSettingsPhpTabProps {
@@ -24,9 +25,11 @@ export function AdminSettingsPhpTab({
   const [savedNotice, setSavedNotice] = useState('');
   const [phpFiles, setPhpFiles] = useState<PhpFilePreview[]>([]);
   const [activeFilePath, setActiveFilePath] = useState<string>('');
+  const [downloadingZip, setDownloadingZip] = useState(false);
+  const [downloadError, setDownloadError] = useState('');
 
   useEffect(() => {
-    fetch('/api/php-bundle?mode=manifest')
+    adminFetch('/api/php-bundle?mode=manifest')
       .then((r) => (r.ok ? r.json() : null))
       .then((data: { files?: PhpFilePreview[] } | null) => {
         if (data?.files?.length) {
@@ -42,7 +45,7 @@ export function AdminSettingsPhpTab({
     setSaving(true);
     setSavedNotice('');
     try {
-      const res = await fetch('/api/admin/settings', {
+      const res = await adminFetch('/api/admin/settings', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
@@ -53,6 +56,31 @@ export function AdminSettingsPhpTab({
       }
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function handleDownloadZip() {
+    setDownloadingZip(true);
+    setDownloadError('');
+    try {
+      const res = await adminFetch('/api/php-bundle', { cache: 'no-store' });
+      if (!res.ok) {
+        setDownloadError('Could not download package. Please sign in again and retry.');
+        return;
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'medinvent-php-mysql-calculator.zip';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    } catch {
+      setDownloadError('Download failed. Please try again.');
+    } finally {
+      setDownloadingZip(false);
     }
   }
 
@@ -294,15 +322,26 @@ export function AdminSettingsPhpTab({
               <span className="font-mono">assets/</span>.
             </p>
           </div>
-          <a
-            href="/api/php-bundle"
-            download="medinvent-php-mysql-calculator.zip"
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#1D4ED8] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#1E40AF] whitespace-nowrap"
+          <button
+            type="button"
+            onClick={() => void handleDownloadZip()}
+            disabled={downloadingZip}
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#1D4ED8] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#1E40AF] disabled:opacity-60 whitespace-nowrap"
           >
             <Download className="h-4 w-4" />
-            <span>Download cPanel PHP + MySQL (.zip)</span>
-          </a>
+            <span>
+              {downloadingZip
+                ? 'Preparing ZIP Package...'
+                : 'Download cPanel PHP + MySQL (.zip)'}
+            </span>
+          </button>
         </div>
+
+        {downloadError ? (
+          <div className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-medium text-red-700">
+            {downloadError}
+          </div>
+        ) : null}
 
         <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
           <div className="max-h-96 space-y-1 overflow-y-auto pr-1 lg:col-span-4">

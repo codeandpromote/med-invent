@@ -172,7 +172,7 @@ export function OrderSummaryCheckout({
   }
 
   return (
-    <aside id="checkout-summary" className="space-y-5 lg:sticky lg:top-6">
+    <aside id="checkout-summary" className="scroll-mt-20 space-y-5 lg:sticky lg:top-6">
       {/* Pricing Summary Card */}
       <div className="rounded-xl border border-slate-200 bg-white p-5">
         <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-3.5">

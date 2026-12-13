@@ -53,7 +53,7 @@ export function ComboPackGrid({
   }
 
   return (
-    <section id="combos" className="w-full space-y-4">
+    <section id="combos" className="w-full scroll-mt-20 space-y-4">
       <div className="space-y-3">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>

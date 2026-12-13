@@ -7,6 +7,7 @@ import {
   Search,
   Trash2,
 } from 'lucide-react';
+import { adminFetch } from '@/lib/admin-client';
 import { buildWhatsAppUrl, formatINR } from '@/lib/pricing';
 import type { OrderRecord, OrderStatus } from '@/lib/types';
 
@@ -65,7 +66,7 @@ export function AdminOrdersTab({ orders, onRefresh }: AdminOrdersTabProps) {
     try {
       const nextStatus = statusDraft[order.id] ?? order.status;
       const nextNotes = notesDraft[order.id] ?? order.adminNotes;
-      const res = await fetch(`/api/admin/orders/${order.id}`, {
+      const res = await adminFetch(`/api/admin/orders/${order.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: nextStatus, adminNotes: nextNotes }),
@@ -81,7 +82,7 @@ export function AdminOrdersTab({ orders, onRefresh }: AdminOrdersTabProps) {
   async function handleDeleteOrder(order: OrderRecord) {
     setSavingId(order.id);
     try {
-      const res = await fetch(`/api/admin/orders/${order.id}`, {
+      const res = await adminFetch(`/api/admin/orders/${order.id}`, {
         method: 'DELETE',
       });
       if (res.ok) {

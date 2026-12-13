@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, KeyRound, Lock } from 'lucide-react';
+import { setAdminToken } from '@/lib/admin-client';
 
 interface AdminLoginProps {
   onSuccess: () => void;
@@ -26,12 +27,20 @@ export function AdminLogin({ onSuccess }: AdminLoginProps) {
       const res = await fetch('/api/admin/auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({ email: email.trim(), password }),
       });
-      const data = await res.json();
+      const data = (await res.json()) as {
+        ok?: boolean;
+        token?: string;
+        error?: string;
+      };
       if (!res.ok) {
         setError(data.error || 'Invalid credentials.');
         return;
+      }
+      if (data.token) {
+        setAdminToken(data.token);
       }
       onSuccess();
     } catch {
