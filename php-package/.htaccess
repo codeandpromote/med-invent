@@ -1,5 +1,6 @@
 # Med Invent Devices - Shared Hosting Apache Security Rules
-Options -Indexes
+# Note: Options -Indexes omitted for maximum cPanel AllowOverride compatibility;
+# directory listing is blocked via index.php guards in internal folders.
 
 <IfModule mod_rewrite.c>
   RewriteEngine On

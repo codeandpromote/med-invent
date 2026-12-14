@@ -9,7 +9,13 @@ if (!is_db_configured()) {
     exit;
 }
 
-$pdo = db();
+try {
+    $pdo = db();
+} catch (Throwable $ex) {
+    http_response_code(503);
+    echo '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Database Connection Issue</title></head><body style="font-family:system-ui,sans-serif;background:#F8FAFC;color:#0F172A;padding:40px 16px;"><div style="max-width:520px;margin:0 auto;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:24px;"><h2 style="margin:0 0 8px;">Database Connection Required</h2><p style="font-size:14px;color:#475569;margin:0 0 12px;">The Admin Console could not connect to MySQL. Verify your database credentials in <code>config/db.local.php</code> or re-run <code>install.php</code>.</p></div></body></html>';
+    exit;
+}
 $error = '';
 $notice = '';
 
@@ -259,7 +265,7 @@ if ($isAuthed && $_SERVER['REQUEST_METHOD'] === 'POST') {
             } elseif ($action === 'update_settings') {
                 $termsLines = array_values(array_filter(
                     array_map('trim', preg_split('/\R/', (string)($_POST['terms_text'] ?? '')) ?: []),
-                    static fn(string $s): bool => $s !== ''
+                    static function (string $s): bool { return $s !== ''; }
                 ));
                 $pairs = [
                     'company_name'            => trim((string)($_POST['company_name'] ?? 'Med Invent Devices Pvt Ltd')),
@@ -409,8 +415,12 @@ $searchQuery = trim((string)($_GET['q'] ?? ''));
           $confirmedValue += (float)$o['grand_total_incl_gst'];
       }
   }
-  $lowStockProducts = array_values(array_filter($allProducts, static fn(array $p): bool => (int)$p['stock_qty'] <= (int)$p['reorder_level']));
-  $newEnquiryCount = count(array_filter($enquiries, static fn(array $eq): bool => $eq['status'] === 'New'));
+  $lowStockProducts = array_values(array_filter($allProducts, static function (array $p): bool {
+      return (int)$p['stock_qty'] <= (int)$p['reorder_level'];
+  }));
+  $newEnquiryCount = count(array_filter($enquiries, static function (array $eq): bool {
+      return $eq['status'] === 'New';
+  }));
 ?>
   <header style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
     <div>
@@ -526,7 +536,7 @@ $searchQuery = trim((string)($_GET['q'] ?? ''));
         if ($statusFilter !== '' && $o['status'] !== $statusFilter) return false;
         if ($searchQuery !== '') {
             $hay = strtolower($o['order_number'] . ' ' . $o['ordering_name'] . ' ' . $o['ordering_mobile'] . ' ' . $o['hospital_name'] . ' ' . $o['pin_code']);
-            if (!str_contains($hay, strtolower($searchQuery))) return false;
+            if (strpos($hay, strtolower($searchQuery)) === false) return false;
         }
         return true;
     });

@@ -339,7 +339,7 @@ export function CalculatorWorkspace() {
                 Desktop (>= lg): Row 1 (01 Products [7] + Order Summary & Details [5]) -> Row 2 (02 Combo Packs [12]) -> Row 3 (Rate Card & Resources [12]) */}
             <div
               id="calculator"
-              className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start lg:gap-x-7 lg:gap-y-10"
+              className="flex flex-col gap-8 lg:grid lg:grid-cols-12 lg:items-start lg:gap-x-7 lg:gap-y-10"
             >
               <div className="order-1 space-y-8 lg:order-1 lg:col-span-7">
                 <section className="space-y-4">

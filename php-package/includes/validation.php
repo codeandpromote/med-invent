@@ -1,13 +1,29 @@
 <?php
 declare(strict_types=1);
 
+function safe_substr(string $value, int $start, int $length): string
+{
+    if (function_exists('mb_substr')) {
+        return mb_substr($value, $start, $length, 'UTF-8');
+    }
+    return substr($value, $start, $length);
+}
+
+function safe_strlen(string $value): int
+{
+    if (function_exists('mb_strlen')) {
+        return mb_strlen($value, 'UTF-8');
+    }
+    return strlen($value);
+}
+
 function normalize_indian_mobile(string $raw): string
 {
     $digits = preg_replace('/\D+/', '', $raw) ?? '';
-    if (strlen($digits) === 12 && str_starts_with($digits, '91')) {
+    if (strlen($digits) === 12 && strpos($digits, '91') === 0) {
         return substr($digits, 2);
     }
-    if (strlen($digits) === 11 && str_starts_with($digits, '0')) {
+    if (strlen($digits) === 11 && strpos($digits, '0') === 0) {
         return substr($digits, 1);
     }
     return $digits;
@@ -16,7 +32,7 @@ function normalize_indian_mobile(string $raw): string
 function strip_header_crlf(string $value, int $maxLen = 200): string
 {
     $clean = trim(preg_replace('/[\r\n]+/', ' ', $value) ?? '');
-    return mb_substr($clean, 0, $maxLen);
+    return safe_substr($clean, 0, $maxLen);
 }
 
 function validate_customer_input(array $input): array
@@ -26,33 +42,33 @@ function validate_customer_input(array $input): array
     $clean = [
         'ordering_name'    => strip_header_crlf((string)($input['orderingName'] ?? $input['ordering_name'] ?? ''), 120),
         'ordering_mobile'  => normalize_indian_mobile((string)($input['orderingMobile'] ?? $input['ordering_mobile'] ?? '')),
-        'billing_address'  => mb_substr(trim((string)($input['billingAddress'] ?? $input['billing_address'] ?? '')), 0, 500),
-        'delivery_address' => mb_substr(trim((string)($input['deliveryAddress'] ?? $input['delivery_address'] ?? '')), 0, 500),
+        'billing_address'  => safe_substr(trim((string)($input['billingAddress'] ?? $input['billing_address'] ?? '')), 0, 500),
+        'delivery_address' => safe_substr(trim((string)($input['deliveryAddress'] ?? $input['delivery_address'] ?? '')), 0, 500),
         'pin_code'         => trim((string)($input['pinCode'] ?? $input['pin_code'] ?? '')),
         'receiving_name'   => strip_header_crlf((string)($input['receivingName'] ?? $input['receiving_name'] ?? ''), 120),
         'receiving_mobile' => normalize_indian_mobile((string)($input['receivingMobile'] ?? $input['receiving_mobile'] ?? '')),
         'hospital_name'    => strip_header_crlf((string)($input['hospitalName'] ?? $input['hospital_name'] ?? ''), 160),
         'email'            => strip_header_crlf((string)($input['email'] ?? ''), 160),
         'gstin'            => strtoupper(strip_header_crlf((string)($input['gstin'] ?? ''), 20)),
-        'notes'            => mb_substr(trim((string)($input['notes'] ?? '')), 0, 1000),
+        'notes'            => safe_substr(trim((string)($input['notes'] ?? '')), 0, 1000),
     ];
 
-    if (mb_strlen($clean['ordering_name']) < 2) {
+    if (safe_strlen($clean['ordering_name']) < 2) {
         $errors['orderingName'] = 'Please enter the full name of the person ordering.';
     }
     if (!preg_match('/^[6-9]\d{9}$/', $clean['ordering_mobile'])) {
         $errors['orderingMobile'] = 'Enter a valid 10-digit Indian mobile number.';
     }
-    if (mb_strlen($clean['billing_address']) < 8) {
+    if (safe_strlen($clean['billing_address']) < 8) {
         $errors['billingAddress'] = 'Enter a complete billing address in India.';
     }
-    if (mb_strlen($clean['delivery_address']) < 8) {
+    if (safe_strlen($clean['delivery_address']) < 8) {
         $errors['deliveryAddress'] = 'Enter a complete delivery address in India.';
     }
     if (!preg_match('/^[1-9]\d{5}$/', $clean['pin_code'])) {
         $errors['pinCode'] = 'Enter a valid 6-digit Indian PIN code.';
     }
-    if (mb_strlen($clean['receiving_name']) < 2) {
+    if (safe_strlen($clean['receiving_name']) < 2) {
         $errors['receivingName'] = 'Please enter the name of the person receiving delivery.';
     }
     if (!preg_match('/^[6-9]\d{9}$/', $clean['receiving_mobile'])) {
@@ -77,19 +93,19 @@ function validate_enquiry_input(array $input): array
         'sender_email' => strip_header_crlf((string)($input['senderEmail'] ?? $input['sender_email'] ?? ''), 160),
         'sender_phone' => strip_header_crlf((string)($input['senderPhone'] ?? $input['sender_phone'] ?? ''), 24),
         'subject'      => strip_header_crlf((string)($input['subject'] ?? ''), 180),
-        'message'      => mb_substr(trim((string)($input['message'] ?? '')), 0, 3000),
+        'message'      => safe_substr(trim((string)($input['message'] ?? '')), 0, 3000),
     ];
 
-    if (mb_strlen($clean['sender_name']) < 2) {
+    if (safe_strlen($clean['sender_name']) < 2) {
         $errors['senderName'] = 'Please enter your name.';
     }
     if (!filter_var($clean['sender_email'], FILTER_VALIDATE_EMAIL)) {
         $errors['senderEmail'] = 'Please enter a valid email address.';
     }
-    if (mb_strlen($clean['subject']) < 3) {
+    if (safe_strlen($clean['subject']) < 3) {
         $errors['subject'] = 'Please enter a subject.';
     }
-    if (mb_strlen($clean['message']) < 6) {
+    if (safe_strlen($clean['message']) < 6) {
         $errors['message'] = 'Please enter your message (at least 6 characters).';
     }
 

@@ -62,11 +62,11 @@ if (!$alreadyInstalled && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 $buffer = '';
                 foreach ($lines as $line) {
                     $trimmed = trim($line);
-                    if ($trimmed === '' || str_starts_with($trimmed, '--')) {
+                    if ($trimmed === '' || strpos($trimmed, '--') === 0) {
                         continue;
                     }
                     $buffer .= $line . "\n";
-                    if (str_ends_with($trimmed, ';')) {
+                    if (substr($trimmed, -1) === ';') {
                         $pdo->exec($buffer);
                         $buffer = '';
                     }

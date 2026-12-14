@@ -4,6 +4,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { isAdminAuthenticated } from '@/lib/auth';
 import { buildZipArchive } from '@/lib/zip';
 
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
 const PHP_ROOT = path.join(process.cwd(), 'php-package');
 const ASSETS_ROOT = path.join(process.cwd(), 'public', 'assets', 'aistudio');
 
@@ -105,16 +108,25 @@ export async function GET(req: NextRequest) {
   const mode = req.nextUrl.searchParams.get('mode');
 
   if (mode === 'manifest') {
-    return NextResponse.json({
-      files: files.map((f) => ({
-        path: `order-calculator/${f.relPath}`,
-        size: f.content.length,
-        isBinary: f.isBinary,
-        preview: f.isBinary
-          ? `[Bundled Media Asset: order-calculator/${f.relPath} — ${(f.content.length / 1024).toFixed(1)} KB]\nIncluded automatically inside medinvent-php-mysql-calculator.zip for direct cPanel upload.`
-          : f.content.toString('utf8'),
-      })),
-    });
+    return NextResponse.json(
+      {
+        files: files.map((f) => ({
+          path: `order-calculator/${f.relPath}`,
+          size: f.content.length,
+          isBinary: f.isBinary,
+          preview: f.isBinary
+            ? `[Bundled Media Asset: order-calculator/${f.relPath} — ${(f.content.length / 1024).toFixed(1)} KB]\nIncluded automatically inside medinvent-php-mysql-calculator.zip for direct cPanel upload.`
+            : f.content.toString('utf8'),
+        })),
+      },
+      {
+        headers: {
+          'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+          Pragma: 'no-cache',
+          Expires: '0',
+        },
+      }
+    );
   }
 
   const zipBuffer = buildZipArchive(
@@ -131,6 +143,9 @@ export async function GET(req: NextRequest) {
       'Content-Disposition':
         'attachment; filename="medinvent-php-mysql-calculator.zip"',
       'Content-Length': String(zipBuffer.length),
+      'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+      Pragma: 'no-cache',
+      Expires: '0',
     },
   });
 }

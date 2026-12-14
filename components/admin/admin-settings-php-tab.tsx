@@ -29,7 +29,9 @@ export function AdminSettingsPhpTab({
   const [downloadError, setDownloadError] = useState('');
 
   useEffect(() => {
-    adminFetch('/api/php-bundle?mode=manifest')
+    adminFetch(`/api/php-bundle?mode=manifest&t=${Date.now()}`, {
+      cache: 'no-store',
+    })
       .then((r) => (r.ok ? r.json() : null))
       .then((data: { files?: PhpFilePreview[] } | null) => {
         if (data?.files?.length) {
@@ -63,7 +65,9 @@ export function AdminSettingsPhpTab({
     setDownloadingZip(true);
     setDownloadError('');
     try {
-      const res = await adminFetch('/api/php-bundle', { cache: 'no-store' });
+      const res = await adminFetch(`/api/php-bundle?t=${Date.now()}`, {
+        cache: 'no-store',
+      });
       if (!res.ok) {
         setDownloadError('Could not download package. Please sign in again and retry.');
         return;

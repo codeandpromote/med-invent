@@ -14,9 +14,15 @@ if (!is_db_configured()) {
     exit;
 }
 
-$pdo = db();
-$settings = get_site_settings($pdo);
-$catalog = load_active_catalog($pdo);
+try {
+    $pdo = db();
+    $settings = get_site_settings($pdo);
+    $catalog = load_active_catalog($pdo);
+} catch (Throwable $ex) {
+    http_response_code(503);
+    echo '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Calculator Setup Required</title></head><body style="font-family:system-ui,sans-serif;background:#F8FAFC;color:#0F172A;padding:40px 16px;"><div style="max-width:520px;margin:0 auto;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:24px;"><h2 style="margin:0 0 8px;">Database Setup Needed</h2><p style="font-size:14px;color:#475569;margin:0 0 12px;">The calculator could not connect to the MySQL database or load its tables. Please check <code>config/db.local.php</code> or run <code>install.php</code>.</p></div></body></html>';
+    exit;
+}
 
 // Shared Portal Passcode Gate (when enabled by Admin)
 $passcodeError = '';
@@ -86,18 +92,19 @@ $telDigits = preg_replace('/\s+/', '', (string)$settings['display_phone']) ?: '+
     @media(min-width:1024px){ .mobile-res { display:none; } }
     .chip-btn { background:#F8FAFC; border:1px solid var(--border); color:var(--blue); font-size:12px; font-weight:600; padding:6px 11px; border-radius:8px; cursor:pointer; text-decoration:none; }
 
-    .layout-grid { display:grid; grid-template-columns:1fr; gap:28px; align-items:start; }
-    .grid-products { order:1; }
-    .grid-combos { order:2; scroll-margin-top:84px; }
-    .grid-checkout { order:3; scroll-margin-top:84px; }
-    .grid-resources { order:4; }
+    /* Mobile-first vertical flow: 01 Products -> 02 Combos -> Order Summary & Details -> Rate Card & Resources */
+    .layout-grid { display:flex; flex-direction:column; gap:28px; }
+    .grid-products { order:1; min-width:0; width:100%; }
+    .grid-combos { order:2; min-width:0; width:100%; scroll-margin-top:84px; }
+    .grid-checkout { order:3; min-width:0; width:100%; scroll-margin-top:84px; }
+    .grid-resources { order:4; min-width:0; width:100%; }
     .sticky-col { position:static; }
     @media(min-width:1024px){
-      .layout-grid { grid-template-columns:1.38fr 0.96fr; row-gap:36px; }
-      .grid-products { order:1; grid-column:1 / 2; }
-      .grid-checkout { order:2; grid-column:2 / 3; }
-      .grid-combos { order:3; grid-column:1 / -1; }
-      .grid-resources { order:4; grid-column:1 / -1; }
+      .layout-grid { display:grid; grid-template-columns:minmax(0,1.38fr) minmax(0,0.96fr); gap:36px 28px; align-items:start; }
+      .grid-products { order:1; grid-column:1 / 2; grid-row:1; }
+      .grid-checkout { order:2; grid-column:2 / 3; grid-row:1; }
+      .grid-combos { order:3; grid-column:1 / -1; grid-row:2; }
+      .grid-resources { order:4; grid-column:1 / -1; grid-row:3; }
       .sticky-col { position:sticky; top:82px; }
     }
 
